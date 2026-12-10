@@ -8,7 +8,6 @@ import cmasher as cr
 import sys
 import os
 import gc
-import lic
 
 import matplotlib as mt
 import matplotlib.pyplot as plt
@@ -381,7 +380,7 @@ def plot_line_integral_convolution(
     kwargs={},
 ):
     """
-    Plot line integral convolution for 3D data
+    Plot line integral convolution for 3D data (requires optional LIC).
 
     Args:
         img_data_x (numpy array): Numpy 3D array for the vector component along x
@@ -404,6 +403,17 @@ def plot_line_integral_convolution(
         ax (optional): Axis object, used if new_fig is False. Defaults to None.
         fig (optional): Figure object, used if new_fig is False. Defaults to None.
     """
+
+    try:
+        import lic
+    except ModuleNotFoundError as err:
+        if err.name != "lic":
+            raise
+        raise ImportError(
+            "LIC plotting needs the optional 'lic' package. Install "
+            "own-package[plot] in an environment supported by LIC. "
+            "Slices, projections and streamlines do not need it."
+        ) from err
 
     if new_fig:
         fig, ax = plt.subplots(nrows=1, ncols=1)

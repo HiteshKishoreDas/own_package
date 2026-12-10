@@ -22,9 +22,11 @@ are separate from the core install. Some experiment scripts require additional
 tools or local simulation data. The structure-tensor fork is not bundled.
 
 The legacy LIC dependency does not resolve on the tested Python 3.14 environment;
-extras containing `lic` are not verified there. The image-plotting module imports
-LIC at module load, so its slice/projection helpers also require that dependency.
-Core histogram/array/cooling checks pass without it.
+extras containing `lic` are not verified there. In release 0.1.0, the image-plotting
+module imports LIC at module load, so its slice/projection helpers also require it.
+In the development checkout, LIC is loaded only by `plot_line_integral_convolution`;
+slices, projections and streamlines work with the core dependencies alone.
+See [issue progress](ISSUES.md).
 
 Version 0.1.0 is a research-code baseline, not certification of every scientific
 routine. Existing reader-selection bugs, path-dependent imports, hardcoded
