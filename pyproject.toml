@@ -1,9 +1,25 @@
 [project]
 name = "own-package"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Python package with all the code that I frequently use"
 readme = "README.md"
-dependencies = []
+dependencies = ["numpy>=1.21.2", "scipy>=1.7.1", "matplotlib>=3.6", "cmasher>=1.6.3"]
+
+[project.optional-dependencies]
+plot = ["lic"]
+athena = ["yt>=3.6.1", "lic"]
+pluto = ["yt>=3.6.1", "lic"]
+data_analysis = ["yt>=3.6.1", "lic", "structure-tensor", "networkx", "scikit-learn"]
+test = ["pytest>=6"]
+
+[tool.setuptools.dynamic]
+version = {attr = "own_package._version.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["own_package*"]
+
+[tool.setuptools.package-data]
+own_package = ["cooling/*.dat", "cooling/*.txt", "plot/style_lib/*.mplstyle"]
 
 [build-system]
 requires = ["setuptools", "wheel"]
