@@ -1,5 +1,45 @@
 # Post-0.1.0 issues
 
+## GitHub task #10 — kwargs forwarding complete; commit, report and closure authorized
+
+2026-12-11. User requested live #10 with /shit-coder. Issue has only the example
+of a kwargs dictionary forwarded to NumPy/Matplotlib, no additional comments.
+Traced multiline/histogram callers and already existing forwarding helpers.
+Focused on the multiline entry point and the reusable histogram calculation;
+no blanket rewrite of unrelated scientific or plotting APIs.
+
+- `plot_multiline` now has two explicit data arguments, optional `kwargs=None`,
+  direct keyword overrides, and a short compatibility adapter for all former
+  optional positional slots. Genuine method controls are popped before native
+  kwargs are forwarded. Its result dictionary is unchanged.
+- Copied common defaults and explicit options normalize aliases separately using
+  Matplotlib's own Line2D alias handling; direct lw/ls/c can override dictionary
+  linewidth/linestyle/color. Per-curve color/label lists still take precedence
+  over common native defaults. No mutable default dictionaries or new framework.
+- `calc_histogram_1d` forwards direct NumPy options as well as its existing kwargs
+  dictionary. Direct values override copied defaults; old positional slots stay
+  supported. The old unused norm option remains unused; no silent scientific
+  normalization change. Linewidth defaults now follow rcParams at call time.
+- Initial regressions reproduced the long signature, missing dictionary support,
+  duplicate line labels, and rejected native NumPy keyword arguments; all pass.
+
+Full worktree suite: 49 tests pass. New checks include signature contraction,
+actual line properties/rendering, direct alias precedence, non-mutating defaults,
+legacy positional calls, duplicate arguments, and weighted/density NumPy results.
+Docs: 137 relative links resolve; eight self-contained examples execute headlessly;
+one real-file recipe compiles only. Whitespace check passes. #10 changes are
+ready for the user-authorized commit, work report and issue closure. No branch
+push/release requested. Prior AREPO/scatter source/tests are preserved and outside
+this issue.
+Exact staged #10 snapshot: 47 tests pass without unrelated AREPO/scatter edits
+or their tests. The bundled pyPLUTO docstring SyntaxWarning remains unchanged.
+
+## GitHub task #9 — committed 32b7c94 and closed
+
+Created focused commit 32b7c94, posted the work report and closed #9 as completed;
+verified CLOSED at 2026-12-11T19:38:10Z. Exact staged snapshot: 43 tests pass.
+No branch push/release. Earlier implementation evidence follows.
+
 ## GitHub task #9 — line helpers complete; commit, report and closure authorized
 
 2026-12-11. User requested finishing #8 and proceeding to the next issue. Read

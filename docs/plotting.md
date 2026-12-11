@@ -48,7 +48,7 @@ and `{"fig": fig, "ax": ax}` result. It prepares per-curve options and calls
 supported without mutating caller settings. Integer line widths and NumPy color
 arrays are handled; numeric color values use native Matplotlib normalization,
 including equal values. Named-color lists retain their supplied colors.
-This refactor does not redesign the multiline interface for GitHub #10.
+The compact keyword interface below builds on this extraction.
 
 ```python
 import matplotlib.pyplot as plt
@@ -69,6 +69,56 @@ line data/colors, expected transformed coordinates, marker/style options,
 multiline delegation, reusable settings, invalid input and real PNG creation.
 They do not assert pixel-identical output across Matplotlib versions or qualify
 the old interactive demonstration code.
+
+## Compact keyword forwarding
+
+`plot_multiline(x_data_list, y_data_list, *args, kwargs=None, **plot_kwargs)`
+requires only its two data lists. Put reusable plot defaults in `kwargs`, or
+pass native Matplotlib keywords directly. Dictionaries are copied; direct
+keywords override dictionary values, including aliases such as `lw`/`linewidth`,
+`ls`/`linestyle`, and `c`/`color`, using Matplotlib's alias normalizer.
+Duplicate aliases within a single option source are rejected by Matplotlib.
+
+Method-specific controls are consumed before drawing: `color_list`, `ax_log`,
+`normalise_list`, `label_list`, smoothing settings, marker-flag settings, `cmap`,
+`new_fig`, `fig`, `ax`, and `border_width`. Remaining native options reach
+`plot_line`/`Axes.plot`; unknown properties raise their native errors.
+Per-curve `color_list` and `label_list` take precedence over common `color` and
+`label`. Per-curve linewidth/linestyle lists remain supported. The default
+linewidth reads current rcParams at call time, rather than being frozen at import.
+
+Legacy keyword names and all 15 former optional positional slots remain accepted;
+duplicate positional/keyword assignments and excess positional arguments fail
+explicitly. Prefer keywords/dictionaries for new code. The return value remains
+the same `fig`/`ax` dictionary.
+
+`calc_histogram_1d(hist_data, *args, kwargs=None, **hist_kwargs)` applies the same
+copy-and-override rule to NumPy histogram options, including `bins`, `density`,
+`weights`, and `range`. It consumes `log_bin` before forwarding. Old positional
+`bins`, `log_bin`, `norm`, and dictionary slots still work; the legacy `norm`
+option remains unused just as before. No implicit rescaling was introduced.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from own_package.plot.plot_2d_line import plot_multiline
+from own_package.plot.plot_histogram import calc_histogram_1d
+
+style = {"linewidth": 3, "color": "tab:blue", "alpha": 0.7}
+out = plot_multiline([[0, 1, 2]], [[1, 3, 2]], kwargs=style, lw=2)
+assert out["ax"].lines[0].get_linewidth() == 2
+assert style["linewidth"] == 3
+plt.close(out["fig"])
+
+hist, edges = calc_histogram_1d([0.1, 0.3, 0.8], kwargs={"bins": 2}, density=True)
+np.testing.assert_allclose(np.sum(hist * np.diff(edges)), 1)
+```
+
+[Forwarding regressions](../tests/plot/test_kwargs.py) cover real line properties,
+reusable dictionaries, direct aliases/precedence, legacy positional options,
+duplicate arguments, and native NumPy weighted/density results. This is a focused
+line/histogram-wrapper improvement, not a blanket rewrite of all plotting APIs.
+Other image/colorbar/histogram plotting dictionaries retain their existing APIs.
 
 ## Different meanings of projection/rendering
 

@@ -21,15 +21,28 @@ package_abs_path = cwd[: -len(cwd.split("/")[-1])]
 # import units as un
 
 
-def calc_histogram_1d(
-    hist_data,
-    bins=None,
-    log_bin=False,
-    norm=1.0,
-    kwargs={},
-):
-    line_border_color = mt.rcParams["lines.color"]
+def calc_histogram_1d(hist_data, *args, kwargs=None, **hist_kwargs):
+    """Forward copied NumPy histogram options, with direct keywords taking precedence.
+    Preserve legacy bins/log_bin/norm/dictionary positional calls; norm remains unused.
+    """
+    old_names = ("bins", "log_bin", "norm", "kwargs")
+    if len(args) > len(old_names):
+        raise TypeError("Too many positional options for calc_histogram_1d")
+    for name, value in zip(old_names, args):
+        if name == "kwargs":
+            if kwargs is not None:
+                raise TypeError("Multiple values for 'kwargs'")
+            kwargs = value
+        else:
+            if name in hist_kwargs:
+                raise TypeError(f"Multiple values for '{name}'")
+            hist_kwargs[name] = value
 
+    opts = dict(kwargs or {})
+    opts.update(hist_kwargs)
+    bins = opts.pop("bins", None)
+    log_bin = opts.pop("log_bin", False)
+    opts.pop("norm", None)  # Accepted by the old calculation helper, but never applied.
     if bins is None:
         bins = 10
 
@@ -38,7 +51,7 @@ def calc_histogram_1d(
     else:
         hist_data_temp = hist_data
 
-    hst = np.histogram(hist_data_temp, bins, **kwargs)
+    hst = np.histogram(hist_data_temp, bins, **opts)
 
     return hst
 
