@@ -28,6 +28,29 @@ In the development checkout, LIC is loaded only by `plot_line_integral_convoluti
 slices, projections and streamlines work with the core dependencies alone.
 See [issue progress](ISSUES.md).
 
+## Parallel single-image projection
+
+`project_along_normal` now accepts a worker count without changing the camera,
+alpha weighting, image size, or nearest/CIC assignment convention:
+
+```python
+from own_package.plot.projection_render import project_along_normal
+
+image = project_along_normal(
+    rho, points, camera_view=[0.7, 0.8],
+    assign_type="CIC", alpha=alpha_arr, workers=4,
+)
+```
+
+`points` contains integer cell indices with shape `(N, 3)`; angles are in radians.
+The default `workers=1` uses the vectorized serial path. Larger values use threads
+with private accumulation images, then sum them in chunk order. Floating-point
+reduction order may change the last few bits. Benchmark your volume: removing
+Python loops provides most of the speedup; threads are optional, not a guarantee.
+This remains the existing weighted projection, not a new ray-casting renderer.
+The rendering example exposes `N_proj_workers`; when using an outer frame pool,
+budget total concurrency as frame processes times projection threads.
+
 Version 0.1.0 is a research-code baseline, not certification of every scientific
 routine. Existing reader-selection bugs, path-dependent imports, hardcoded
 experiment paths, and limited test coverage remain. See [release notes](RELEASE.md).

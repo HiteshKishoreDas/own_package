@@ -60,6 +60,9 @@ MHD_flag = True
 # The box is rotated in both cases
 fixed_time = True
 
+# Threads within each image; total concurrency also includes N_procs frame workers.
+N_proj_workers = 1
+
 # Azimuthal angle
 phi = np.pi / 4
 if fixed_time:
@@ -142,6 +145,7 @@ def projection_render_fn(args):
         # arr=alpha,
         points=points,
         camera_view=[theta_arr[i], phi],
+        workers=N_proj_workers,
         # alpha=alpha,
     )
 

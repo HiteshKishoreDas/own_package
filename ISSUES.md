@@ -1,9 +1,160 @@
 # Post-0.1.0 issues
 
+## GitHub task #2 — projection_render.py complete; closure authorized
+
+### Correct target and implementation — 2026-12-11
+
+User identified `plot/projection_render.py` as the intended target. Work now
+addresses that existing projection, not the earlier Matplotlib scatter path.
+Used shit-coder style: plain NumPy arrays, a small local accumulation function,
+and the stdlib thread pool; no new backend, dependency or class hierarchy.
+
+- Added optional `workers=1` to `project_along_normal`; larger counts split
+  point accumulation within ONE image. Each worker owns its image; ordered
+  summation avoids races and preserves deterministic chunk reduction.
+- Removed Python per-point projection/deposition loops. Batched vector dot
+  products retain the original dot operation at pixel boundaries. A naive
+  multiply/sum attempt moved points to neighboring pixels at diagonal views;
+  rejected it and added diagonal/cubic-grid regression coverage.
+- Nearest and CIC formulas, camera convention, image centering/size and optional
+  alpha multiplication remain unchanged. CIC here means the pre-existing
+  cloud-in-cell assignment rule, not a newly corrected/redefined kernel.
+- Floating accumulation order can differ at roundoff level. Tested images
+  match the original loop reference within relative/absolute tolerance 1e-12.
+  Invalid worker budgets, unknown modes, and empty point selections raise
+  explicit errors rather than starting work or returning misleading zeros.
+- Added `N_proj_workers=1` to the existing render example; users must budget
+  outer frame processes times inner threads. Alpha passing remains commented
+  out in that example as before; do not silently change its image semantics.
+
+Synthetic benchmark: 64 cubed, seed 21, view `[0.7, 0.8]`, no alpha, three trials,
+median wall seconds. Original copied before editing; output checked on every run:
+
+| Mode | Original | Vectorized serial | 2 threads | 4 threads |
+| --- | ---: | ---: | ---: | ---: |
+| nearest | 0.878599 | 0.022358 | 0.020777 | 0.020136 |
+| CIC | 3.576603 | 0.035710 | 0.028447 | 0.025233 |
+
+Most speedup is vectorization; threading adds modest benefit here and is not
+guaranteed faster on other hardware/volumes. Timings cover projection only,
+not HDF5 loading or PNG encoding. Private image memory scales with worker count;
+tiling is deferred unless image sizes make that memory-bound.
+
+Regression in `tests/plot/test_projection.py` compares cubic/asymmetric arrays,
+25 axis/diagonal/random views, alpha/no alpha, repeated points, 1/2/3 workers,
+all per-pixel values and total projected sum against an independent loop
+reference. Full suite: 17 tests pass; git diff whitespace check passes. No real
+simulation dataset validation, publication, or GitHub closure claimed. All
+User requested committing the projection implementation and closing GitHub #2.
+The focused commit excludes the unrelated reader and Matplotlib-scatter edits.
+No branch push requested; release v0.1.0 is untouched.
+
+### Reinspection correction
+
+User clarified transfer functions plus camera, then requested a thorough search.
+The earlier categorical claim of no volume-rendering code was too broad. Existing
+transfer-controlled rendering is present:
+
+- `plot/plot_3d.py:poly_alpha`, `lin_alpha`, `make_color`, and
+  `render_scatter_3d` implement scalar-to-opacity/color mapping and camera view.
+  `full_render` assembles four layers with different opacity/point-size settings.
+- `athena/cup_render.py` is the older four-layer driver. The Git history records
+  transfer-function code in a6f2f30 (2022-08-26), Athena render wrapper in 841add8
+  (2022-08-30), cup_render in 6a22570 (2022-09-09), and moving cup_render into
+  full_render in 272adcb (2023-02-13). This predates/matches the 2022-10-25 issue
+  except for the later full_render refactor. The issue does not name a function;
+  identifying this chain as its target remains an inference.
+- `plot/render_example.py` contains `alpha_func`, camera angles, and a process
+  pool across frames. `projection_render.py` optionally alpha-weights projected
+  values. The example currently comments out passing that alpha argument.
+- Rust main reads/assembles HDF5 arrays and writes NPY; it is not itself the
+  camera/transfer renderer.
+
+Searched worktree, original checkout (including ignored/untracked source), the
+other available repository, both remote branch tips, rendering path history,
+and available history for common volume-rendering API names. Read the rendering
+drivers and core implementations, not just filenames. Did not find a separate
+ray-marching/scene backend in these scopes. This does NOT negate the existing
+transfer-controlled rendering or establish that no other external copy exists.
+
+The earlier benchmark used one default-opacity scatter layer, NOT full_render's
+four transfer-controlled layers, so it does not establish the intended workload's
+bottleneck. Previous compatibility edits are local/uncommitted and not a solution
+to #2. No additional renderer edits or backend replacement during reinspection.
+
+2026-12-10. User explicitly deferred #1. Read live
+[#2](https://github.com/HiteshKishoreDas/own_package/issues/2), created 2022-10-25:
+"Creating a single snapshot of render takes a while. Make the snapshot creation
+parallel." No comments add detail.
+
+Traced `athena/render.py` -> `plot/plot_3d.py` (Matplotlib 3-D scatter rendering),
+the serial `render_rotate_video` frame loop, and the newer
+`plot/render_example.py` -> `plot/projection_render.py` path. The newer example
+already calls the existing process-pool helper `plot/parallel.py:parallelise`
+across frames; this does not parallelize work within one frame. The projection
+path also contains per-point Python loops. These are different performance
+targets; no speedup claimed or measured.
+
+User confirmed the single-image interpretation. Used shit-coder style: minimal
+edits to existing functions, no classes or new renderer abstraction.
+
+Reproduced the old scatter renderer failing on modern Matplotlib's removed
+`cm.get_cmap` API. Changed shared color helpers to `colormaps.get_cmap` and
+scatter pane settings from `w_xaxis`/siblings to `xaxis`/siblings. Removed the
+redundant scatter cmap argument (colors already supplied as RGBA). A regression
+failed before this repair, then passed; it checks unchanged assigned points and
+colors on an asymmetric array and saves a real PNG in memory. No visual QA or
+scientific validation claimed. Full suite: eight tests pass on Python 3.14.
+
+Headless synthetic timing, random seed 2, one scatter layer, point size 2,
+100-DPI PNG to memory, three unprofiled trials, median seconds:
+
+| Input grid | Figure preparation | PNG draw/save |
+| --- | ---: | ---: |
+| 32 cubed | 0.0116 | 0.2689 |
+| 64 cubed | 0.0268 | 1.2679 |
+
+An earlier cProfile run likewise placed the main cost in Matplotlib drawing.
+Its baseline used temporary in-process adapters for the removed APIs, without
+source edits; those adapters are not needed after the compatibility repair.
+These measurements do not establish a speedup or predict production throughput.
+No parallelization implemented: pooling array preparation would leave the main
+drawing bottleneck. Asked whether the Matplotlib appearance must be preserved
+or a different renderer is acceptable before selecting the next implementation.
+Issue #2 remains open. No jobs launched, no commits/pushes for this repair.
+Prior reader edits preserved. The voxel renderer is not qualified by this check.
+
+## GitHub task #1 — skipped at the user's request
+
+2026-12-10. Read the live
+[#1 issue](https://github.com/HiteshKishoreDas/own_package/issues/1): move existing
+`create_job_script.py` and `create_input.py` into the package, adapting functions
+to accept a dictionary. No comments or additional specification are present.
+
+Neither filename was found in this checkout, all local Git project filenames
+(including ignored files), available repository history, or GitHub code search
+scoped to HiteshKishoreDas. GitHub search absence is not proof that no copy exists.
+The checked-in shell scripts include both Slurm and SGE jobs, not generators.
+Asked the user which folder/repository/cluster contains the originals. Do not
+invent a scheduler API, choose a simulation input format, or submit any jobs.
+No implementation started; no issue closed. Existing reader changes preserved.
+
+## Scope correction — 2026-12-10
+
+The user meant the repository's GitHub issues, not the inspection findings below.
+This file records local findings only; its numbers are NOT GitHub issue numbers.
+Stop advancing this local list. The actual open GitHub issues fetched today are
+[#1](https://github.com/HiteshKishoreDas/own_package/issues/1),
+[#2](https://github.com/HiteshKishoreDas/own_package/issues/2), and
+[#4–#10](https://github.com/HiteshKishoreDas/own_package/issues).
+Use the live GitHub issue body as the task specification going forward. Preserve
+the existing committed LIC fix and uncommitted reader edits; do not silently
+discard them or treat them as completion of a GitHub issue.
+
 Work through one focused issue at a time. No dbfplot integration yet. The published
 0.1.0 tag/assets stay unchanged; these are development fixes, not a new release.
 
-## 1. Optional LIC blocks ordinary image plots — fixed locally
+## 1. Optional LIC blocks ordinary image plots — committed
 
 2026-12-10. Used the repository's shit-coder skill: direct function-level change,
 existing names/return contracts, no new abstraction or scientific changes.
@@ -27,11 +178,32 @@ This fixes import coupling, NOT LIC installation on Python 3.14. The real LIC
 backend remains untested; its dependency compatibility is still open. No fallback
 algorithm, replacement dependency, or incorrect placeholder LIC output added.
 
+Committed as `2bab7a1`; not pushed.
+
+## 2. Reader field-selection predicates — fixed locally
+
+2026-12-10. Traced all reader callers and all active always-truthy field
+predicates. Reproduced a density-only request failing on missing coordinates.
+Corrected membership checks in Athena, the combined reader, and AREPO without
+changing formulas, units, metadata keys, flags, or existing AREPO dependency
+fields. The standalone PLUTO reader already used explicit membership checks.
+
+Regression: `MPLBACKEND=Agg python -m pytest tests/test_reader_fields.py -q`.
+Uses real extraction functions with small in-memory backend data and mocked
+file loading, not actual simulation files. Checks single/empty field requests,
+temperature values, all-fields behavior, magnetic/tracer flags, and separate
+ordinary/multiphase temperature outputs. Full suite: seven tests pass on Python
+3.14; diff whitespace check passes. No live yt/PLUTO dataset qualification.
+
+The combined reader's separate Athena dispatch fall-through remains untouched;
+it is a local finding, not the active GitHub task. Its yt/PLUTO paths and the dedicated Athena readers are covered
+here; combined-Athena field selection awaits the dispatch fix.
+
 ## Remaining known issues — not fixed
 
 1. LIC dependency compatibility (especially Python 3.14).
-2. Reader field-selection expressions with always-truthy string operands.
-3. Combined reader dispatch falls through for the Athena backend.
+2. Combined reader dispatch falls through for the Athena backend.
+3. AREPO standalone `prs_mf` request does not select its density dependency.
 4. Clump wrapper ignores its `above_cut` argument.
 5. Rust experimental renderer writes density into its pressure output.
 6. Broader import-path fragility and hardcoded experiment paths.

@@ -1,17 +1,12 @@
 import numpy as np
+from concurrent.futures import ThreadPoolExecutor
 
 
 # TODO: Add ray-casting (pin-hole camera) to this
 def project_on_plane(points, camera_view):
     """
-    Projects a set of 3D points onto a plane defined by a camera view.
-
-    Parameters:
-    points (array-like): An array of shape (n, n, n, 3) representing the 3D points to be projected.
-    camera_view (array-like): A tuple or list containing two angles (theta, phi) that define the camera view.
-
-    Returns:
-    numpy.ndarray: An array of shape (n, n, n, 2) representing the 2D coordinates of the projected points on the plane.
+    Project (N, 3) points to (N, 2) plane coordinates.
+    camera_view contains theta and phi in radians, using the existing camera convention.
     """
     # * Ensure points and plane_normal are numpy arrays
     camera_view = np.asarray(camera_view).astype(float)
@@ -55,37 +50,30 @@ def project_on_plane(points, camera_view):
     v2 = np.cross(plane_normal, v1)
     v2 /= np.linalg.norm(v2)
 
-    # * Calculate the third basis vector by taking the cross product of the first two
-    v3 = np.cross(v1, v2)
-
     # * Convert the projected points to the plane coordinate system
-    # * plane_coordinates = np.matmul(np.vstack((v1, v2, v3)), projected_points.T).T
-
-    # * Convert the projected points to the plane coordinate system
-    plane_coordinates = np.empty((projected_points.shape[0], 2))
-    for i in range(projected_points.shape[0]):
-        plane_coordinates[i] = np.array(
-            [np.dot(v1, projected_points[i]), np.dot(v2, projected_points[i])]
-        )
+    # Batched vector dots retain the old rounding at integer pixel boundaries.
+    point_cols = projected_points[:, :, None]
+    coord_1 = np.matmul(v1[None, :], point_cols).ravel()
+    coord_2 = np.matmul(v2[None, :], point_cols).ravel()
+    plane_coordinates = np.column_stack((coord_1, coord_2))
 
     return plane_coordinates
 
 
-def project_along_normal(arr, points, camera_view, assign_type="nearest", alpha=None):
+def project_along_normal(arr, points, camera_view, assign_type="nearest", alpha=None, workers=1):
     """
-    Projects the given points onto a plane and assigns values from the array `arr` to the projected points.
-
-    Parameters:
-    arr (numpy.ndarray): The array containing values to be projected.
-    points (numpy.ndarray): The points to be projected onto the plane.
-    camera_view (numpy.ndarray): The camera view matrix used for projection.
-    assign_type (str, optional): The type of assignment to use for the projection.
-                                 Options are "nearest" (default) and "CIC" (Cloud-In-Cell).
-    alpha (numpy.ndarray, optional): An optional alpha array to scale the values in `arr`.
-
-    Returns:
-    numpy.ndarray: A 2D array representing the projected values.
+    Project selected integer cell indices with optional alpha weights, using nearest or CIC.
+    workers splits one image's accumulation across threads; sums can differ by roundoff.
     """
+    if not isinstance(workers, (int, np.integer)) or isinstance(workers, bool) or workers < 1:
+        raise ValueError("workers must be a positive integer")
+    if assign_type not in ("nearest", "CIC"):
+        raise ValueError("assign_type must be 'nearest' or 'CIC'")
+
+    points = np.asarray(points)
+    if points.ndim != 2 or points.shape[1] != 3 or len(points) == 0:
+        raise ValueError("points must be a nonempty (N, 3) array of cell indices")
+
     # * Project the points onto the plane
     projected_points = project_on_plane(points, camera_view)
 
@@ -113,33 +101,44 @@ def project_along_normal(arr, points, camera_view, assign_type="nearest", alpha=
     else:
         plot_arr = arr * alpha
 
-    # * Assign values to the projected array based on the assignment type
-    if assign_type == "CIC":
-        for i in range(np.shape(projected_index)[0]):
-            a = np.abs(np.round(projected_points[i, :]) - projected_points[i, :])
-            a_sign = np.sign(
-                np.round(projected_points[i, :]) - projected_points[i, :]
-            ).astype(int)
+    values = plot_arr[tuple(points.T)]
 
-            arr_proj[tuple(projected_index[i, :])] += (
-                (a[0] + 0.5) * (a[1] + 0.5) * plot_arr[tuple(points[i, :])]
-            )
-            arr_proj[
-                tuple([projected_index[i, 0] - a_sign[0], projected_index[i, 1]])
-            ] += ((0.5 - a[0]) * (a[1] + 0.5) * plot_arr[tuple(points[i, :])])
-            arr_proj[
-                tuple([projected_index[i, 0], projected_index[i, 1] - a_sign[1]])
-            ] += ((a[0] + 0.5) * (0.5 - a[1]) * plot_arr[tuple(points[i, :])])
-            arr_proj[tuple(projected_index[i, :] - a_sign)] += (
-                (0.5 - a[0]) * (0.5 - a[1]) * plot_arr[tuple(points[i, :])]
-            )
-    elif assign_type == "nearest":
-        for i in range(np.shape(projected_index)[0]):
-            arr_proj[tuple(projected_index[i, :])] += plot_arr[tuple(points[i, :])]
+    def deposit(chunk):
+        """Accumulate one point chunk into its own image, avoiding write races."""
+        image = np.zeros_like(arr_proj)
+        index = projected_index[chunk]
+        value = values[chunk]
+        row, col = index.T
+
+        if assign_type == "nearest":
+            np.add.at(image, (row, col), value)
+            return image
+
+        proj = projected_points[chunk]
+        delta = np.round(proj) - proj
+        a = np.abs(delta)
+        sign = np.sign(delta).astype(int)
+        np.add.at(image, (row, col), (a[:, 0] + 0.5) * (a[:, 1] + 0.5) * value)
+        np.add.at(image, (row - sign[:, 0], col), (0.5 - a[:, 0]) * (a[:, 1] + 0.5) * value)
+        np.add.at(image, (row, col - sign[:, 1]), (a[:, 0] + 0.5) * (0.5 - a[:, 1]) * value)
+        np.add.at(image, (row - sign[:, 0], col - sign[:, 1]), (0.5 - a[:, 0]) * (0.5 - a[:, 1]) * value)
+        return image
+
+    if workers == 1:
+        return deposit(slice(None))
+
+    workers = min(workers, len(points))
+    chunk_size = (len(points) + workers - 1) // workers
+    chunks = [slice(i, i + chunk_size) for i in range(0, len(points), chunk_size)]
+    # Shared read-only point arrays avoid copying the volume between processes.
+    # ponytail: one image per worker; tile images if output size becomes memory-bound.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for image in pool.map(deposit, chunks):
+            arr_proj += image
 
     return arr_proj
 
 
-# TODO: Add some test here, maybe
+# Regression checks: tests/plot/test_projection.py
 if __name__ == "__main__":
     print("Check out render_example.py for an example script!")
