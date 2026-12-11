@@ -1,6 +1,10 @@
 # own_package
 Python package with all the code that I frequently use.
 
+Start with the [documentation](docs/index.md): installation, runnable examples,
+module guides, and the [dependency map](docs/dependencies.md). The linked Markdown
+also works as an Obsidian vault; no plugin or documentation build is required.
+
 To start using the package, run `pip install -e .` in the cloned repository.
 
 Then you can access the scripts as usual, for example `import own_package.plot.plot_2d_image as p2i`.

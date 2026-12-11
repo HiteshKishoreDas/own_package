@@ -1,6 +1,34 @@
 # Post-0.1.0 issues
 
-## GitHub task #2 — projection_render.py complete; closure authorized
+## GitHub task #4 — documentation complete; commit and closure authorized
+
+2026-12-11. Read live [#4](https://github.com/HiteshKishoreDas/own_package/issues/4):
+documentation with cross-references and module dependencies, optionally Obsidian.
+No comments add requirements. Added seven linked Markdown guides under `docs/`:
+index, readers, analysis, plotting, cooling, utilities, and dependencies. README
+links to the index. Dependency arrows are actual imports/uses; separate prose
+explains data flow and path-dependent import resolution. The module map is focused
+on core/reusable paths, not an exhaustive generated call graph or scientific audit.
+
+Plain relative links and Mermaid work without a documentation build or Obsidian
+plugins. Explained how to open the repository as a vault and distinguish its
+navigation graph from the explicit import map. No private vault configuration.
+Source tables were checked against the real functions/imports rather than naming
+unsupported APIs. Marked experiments, bundled code, optional dependency issues,
+and local/uncommitted fixes separately from released functionality.
+
+Validation: 123 relative links resolve across README and the seven guides; four
+Python examples execute headlessly on the existing Python 3.14 environment;
+git diff whitespace check passes. No real-dataset, Obsidian UI, or Mermaid visual
+validation claimed. Documentation-only change; no runtime edits for #4. Left
+previous reader/scatter code changes untouched. User authorized the documentation
+commit, a GitHub completion summary, and issue closure. No branch push requested.
+
+## GitHub task #2 — committed ed1a8d4 and closed
+
+Status update: commit ed1a8d4 created; GitHub #2 closed as completed, verified
+2026-12-11T06:49:43Z. Branch not pushed. The sections below preserve the
+implementation and investigation evidence from before that commit/closure.
 
 ### Correct target and implementation — 2026-12-11
 
