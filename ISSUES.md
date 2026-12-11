@@ -1,5 +1,50 @@
 # Post-0.1.0 issues
 
+## GitHub task #9 — line helpers complete; commit, report and closure authorized
+
+2026-12-11. User requested finishing #8 and proceeding to the next issue. Read
+live [#9](https://github.com/HiteshKishoreDas/own_package/issues/9); no comments.
+It asks for standalone plotting subfeatures (outline example) and a multiline
+loop calling reusable functions. Traced multiline call sites and existing path
+effects before editing. Continued /shit-coder style; no classes/new dependency.
+
+- Added `line_outline` on existing Matplotlib Line2D artists, reusing the existing
+  text module's Stroke/Normal implementation rather than duplicating effects.
+- Added `plot_line` for one curve on caller axes: native Matplotlib kwargs,
+  shared scaling/smoothing, outline, and a returned native line artist.
+- Reduced the multiline drawing loop to one `plot_line` call per curve; retained
+  keyword names/positional order, fig/ax reuse and the old result dictionary.
+- Per-curve options are prepared outside the loop, without mutating caller
+  normalization dictionaries. Per-curve normalization lists are now honored
+  (previously ignored); integer widths and NumPy color arrays now work. Numeric
+  colors use native Normalize, including constant values; named colors stay exact.
+- Valid smoothing keeps the old odd-window/center-sample convention; invalid
+  windows/scales fail explicitly. Explicit marker kwargs retain precedence over
+  the marker flag default. Removed unused imports/path edits and noisy debug
+  prints from this module; preserved its existing __main__ demonstration.
+- This is the concrete multiline/outline refactor, not a promise that every
+  plotting routine or old experiment is refactored. #10's multiline API redesign
+  is not folded in. No simulation data or physical normalization policy changed.
+
+Regressions first failed because helpers were absent, then passed. Full worktree
+suite: 45 tests pass. Focused tests cover native data/color preservation, outline
+width/effect composition, exact smoothed/scaled values, per-curve styles/widths,
+markers and explicit-marker precedence, actual helper delegation, non-mutating
+settings, invalid input and real PNG output. No cross-version pixel-identity or
+manual visual review claimed. Docs: 136 links resolve, seven self-contained
+examples execute headlessly, one file-dependent example compiles only; whitespace
+check passes. User authorized the focused commit, GitHub report and closure.
+Prior AREPO/scatter edits are preserved and not part of this refactor. No branch
+push requested.
+Exact staged #9 snapshot: 43 tests pass without unrelated AREPO/scatter edits or
+their uncommitted tests; the bundled pyPLUTO docstring warning is unchanged.
+
+## GitHub task #8 — committed a9af86c and closed
+
+Created focused commit a9af86c, posted the work report and closed #8 as completed;
+verified CLOSED at 2026-12-11T19:17:45Z. Exact staged snapshot: 39 tests pass.
+No branch push or release. Earlier implementation evidence follows.
+
 ## GitHub task #8 — power spectra complete; commit, report and closure authorized
 
 2026-12-11. User requested #8 with /shit-coder. Read live issue/comments (none).

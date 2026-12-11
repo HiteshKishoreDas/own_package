@@ -29,7 +29,7 @@ flowchart LR
     coh --> st[external structure_tensor]
     cl[data_analysis.clump_analysis] --> p3[plot.plot_3d]
     line[plot.plot_2d_line] --> ao
-    line --> un
+    line --> txt[plot.text]
     img[plot.plot_2d_image] --> un
     cool[cooling.cooling_fn] --> un
     cool --> fit[cooling.power_law_fit_max]
@@ -57,6 +57,7 @@ import order resolves identically.
 | [Velocity statistics](../own_package/data_analysis/velocity.py) | helpers | NumPy, SciPy, Matplotlib; caller-provided yt-style data |
 | [Power spectra](../own_package/data_analysis/power_spectrum.py) | None | NumPy FFT and binning; no reader or plotting dependency |
 | [2-D images](../own_package/plot/plot_2d_image.py) | Units, timer | NumPy, Matplotlib, CMasher; LIC only when requested in development |
+| [2-D lines](../own_package/plot/plot_2d_line.py) | Array operations, existing text path-effect helper | NumPy, Matplotlib, CMasher; SciPy through array operations |
 | [Projection](../own_package/plot/projection_render.py) | None | NumPy; stdlib concurrent.futures |
 | [Cooling](../own_package/cooling/cooling_fn.py) | Units, fit coefficients, cooling tables | NumPy |
 | [Projection example](../own_package/plot/render_example.py) | Projection, process-pool helper, direct HDF5 reader | NumPy, Matplotlib, CMasher, h5py; hardcoded data paths |

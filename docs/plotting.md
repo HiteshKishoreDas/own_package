@@ -8,7 +8,7 @@
 | Source | Purpose and result |
 | --- | --- |
 | [plot_2d_image.py](../own_package/plot/plot_2d_image.py) | `plot_slice`, `plot_projection`, `plot_streamline`, `plot_line_integral_convolution`; dictionaries containing `fig`, `ax`, `slc`, and optionally `cbar`. Existing figure/axes can be passed where supported. |
-| [plot_2d_line.py](../own_package/plot/plot_2d_line.py) | `plot_multiline`; lists of x/y arrays, colors, normalization/log settings, smoothing and Matplotlib keyword options. |
+| [plot_2d_line.py](../own_package/plot/plot_2d_line.py) | `line_outline` for existing lines, `plot_line` for one curve, and `plot_multiline` for lists of curves. Shared smoothing/scaling/outline logic. |
 | [plot_histogram.py](../own_package/plot/plot_histogram.py) | `calc_histogram_1d`, `plot_histogram_1d`, `plot_histogram_2d`. Histogram calculation returns NumPy's counts and bin edges. |
 | [plot_3d.py](../own_package/plot/plot_3d.py) | Scatter/voxel experiments, opacity functions, and four-layer `full_render`; Matplotlib, not an external ray-marching engine. |
 | [projection_render.py](../own_package/plot/projection_render.py) | `project_on_plane`, `project_along_normal`; camera-oriented weighted projection into a NumPy image. |
@@ -24,6 +24,51 @@ Other presentation helpers live in [axes.py](../own_package/plot/axes.py),
 [combine.py](../own_package/plot/combine.py).
 [style_lib](../own_package/plot/style_lib/) holds packaged Matplotlib styles.
 There is no dbfplot integration yet.
+
+## Standalone line helpers
+
+`line_outline(line, border_width=1, color=None)` changes only an existing
+Matplotlib line's path effects and returns the same artist. Its outline stroke
+width is the native line width plus `border_width`; `color=None` uses the current
+`lines.color` rcParam, preserving the old multiline convention. It reuses
+[text_outline](../own_package/plot/text.py), whose Stroke/Normal operation works
+on line artists as well as text. Existing text callers remain unchanged.
+
+`plot_line(x_data, y_data, ax, normalise=(1.0, 1.0), smooth_window=None,
+border_width=1, **kwargs)` plots one matching pair of one-dimensional arrays on
+caller-supplied axes and returns its `Line2D`. Pass native Matplotlib color,
+label, linestyle, linewidth and marker options through `kwargs`. Normalization
+factors are finite and nonzero; smoothing uses the existing valid-window average
+with center-sample x coordinates and requires an odd positive window within the
+data length. Disable smoothing with `None`.
+
+`plot_multiline` preserves its keyword names, positional order, figure/axes reuse,
+and `{"fig": fig, "ax": ax}` result. It prepares per-curve options and calls
+`plot_line` once per curve. Scalar or per-curve normalizations/styles/widths are
+supported without mutating caller settings. Integer line widths and NumPy color
+arrays are handled; numeric color values use native Matplotlib normalization,
+including equal values. Named-color lists retain their supplied colors.
+This refactor does not redesign the multiline interface for GitHub #10.
+
+```python
+import matplotlib.pyplot as plt
+from own_package.plot.plot_2d_line import plot_line, line_outline
+
+fig, ax = plt.subplots()
+line = plot_line([0, 1, 2], [1, 3, 2], ax=ax, color="tab:blue", label="signal")
+assert line.axes is ax
+line_outline(line, border_width=2, color="black")
+ax.set_xlabel("sample")
+ax.set_ylabel("signal")
+fig.canvas.draw()
+plt.close(fig)
+```
+
+[Focused regressions](../tests/plot/test_line_helpers.py) check unchanged native
+line data/colors, expected transformed coordinates, marker/style options,
+multiline delegation, reusable settings, invalid input and real PNG creation.
+They do not assert pixel-identical output across Matplotlib versions or qualify
+the old interactive demonstration code.
 
 ## Different meanings of projection/rendering
 
