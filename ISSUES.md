@@ -1,5 +1,56 @@
 # Post-0.1.0 issues
 
+## GitHub task #8 — power spectra complete; commit, report and closure authorized
+
+2026-12-11. User requested #8 with /shit-coder. Read live issue/comments (none).
+Searched existing FFT/spectrum code: the electrostatic experiment has a specific
+1-D Poisson solve, not a reusable spectrum API. Added two plain NumPy functions
+in `data_analysis/power_spectrum.py`; no new dependencies or plotting framework.
+
+- `power_spectrum(arr, spacing=1.0)` returns full-shape mode power and angular
+  wavenumber magnitude in native FFT order. Full complex FFT with forward
+  normalization gives total power equal to mean-square input. No implicit mean
+  removal, windowing, shift, one-sided doubling or density normalization.
+- Positive scalar or per-array-axis spacing supplies the physical grid scale.
+  Regular Cartesian numeric arrays of any positive dimensionality are supported,
+  including complex data; invalid/empty/nonfinite input is rejected.
+- Separate `radial_spectrum` reduces matching 2-D/3-D spectra into bin-local sums,
+  mode means/counts, mean wavenumber and bin edges. Custom edges must cover every
+  mode. The last edge is included; empty bins have zero totals/counts and NaN
+  means. No automatic spherical factor or assumed complete angular coverage.
+- Tests first failed because the module was absent. An additional large-DC test
+  demonstrated weighted-histogram cumulative subtraction erasing a separate
+  resolved small shell; switched to NumPy searchsorted/bincount bin-local sums,
+  retaining bin boundaries and all-mode conservation. No bespoke FFT/binning engine.
+
+Full worktree suite: 41 tests pass, including Parseval checks from 1-D through
+4-D, known cosine peak positions/amplitudes, physical unequal spacing, translation
+invariance, constant/complex/Nyquist modes, 2-D/3-D shell conservation, empty bins,
+the large-DC/small-shell regression and invalid inputs. Docs define normalization,
+units, sampling assumptions, shell totals versus means/densities, and caveats.
+133 relative links resolve; six Python examples execute; one real-snapshot recipe
+compiles only. Whitespace check passes. No production turbulence/sampling-law
+validation claimed. User authorized committing/reporting #8 and closing it,
+then proceeding to the next issue. No branch push/release requested. Prior
+AREPO/scatter source/tests are preserved and outside this issue.
+Exact staged spectrum snapshot: 39 tests pass without those unrelated source
+edits/tests. Bundled pyPLUTO retains its pre-existing docstring SyntaxWarning.
+
+## GitHub task #6 — committed f80cf3f and closed
+
+Status update: focused commit f80cf3f created; work report posted and GitHub #6
+closed as completed, verified 2026-12-11T08:56:24Z. Exact staged snapshot had 29
+passing tests independent of unrelated edits. Branch not pushed. Earlier details
+below preserve pre-commit evidence.
+
+## Queue update — 2026-12-11
+
+User explicitly deferred GitHub #7 (external-image inversion); no implementation
+or closure attempted. #1 remains deferred as well. Next live open issue is
+[#8](https://github.com/HiteshKishoreDas/own_package/issues/8): N-dimensional
+array power spectrum and matching wavenumber arrays, plus a separate reduction
+from 2-D/3-D spectra to 1-D. No #8 changes started.
+
 ## GitHub task #6 — unified readers complete; commit, report and closure authorized
 
 2026-12-11. User requested trying live [#6](https://github.com/HiteshKishoreDas/own_package/issues/6)

@@ -22,6 +22,7 @@ flowchart LR
     mix --> pp[pluto.pyPLUTO]
     mix --> un
     hist[athena.history] --> ao[data_analysis.array_operations]
+    spec[data_analysis.power_spectrum] --> np[external NumPy]
     turb[data_analysis.turbulence] --> ao
     coh[data_analysis.coherence] --> ao
     coh --> sto[data_analysis.structure_tensor_own]
@@ -54,6 +55,7 @@ import order resolves identically.
 | [Clumps](../own_package/data_analysis/clump_analysis.py) | plot_3d | NumPy, SciPy, NetworkX, scikit-learn, Matplotlib, CMasher |
 | [Coherence](../own_package/data_analysis/coherence.py) | Array operations, local tensor implementation, timer | structure_tensor, NumPy, Matplotlib, CMasher |
 | [Velocity statistics](../own_package/data_analysis/velocity.py) | helpers | NumPy, SciPy, Matplotlib; caller-provided yt-style data |
+| [Power spectra](../own_package/data_analysis/power_spectrum.py) | None | NumPy FFT and binning; no reader or plotting dependency |
 | [2-D images](../own_package/plot/plot_2d_image.py) | Units, timer | NumPy, Matplotlib, CMasher; LIC only when requested in development |
 | [Projection](../own_package/plot/projection_render.py) | None | NumPy; stdlib concurrent.futures |
 | [Cooling](../own_package/cooling/cooling_fn.py) | Units, fit coefficients, cooling tables | NumPy |

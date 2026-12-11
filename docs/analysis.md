@@ -12,6 +12,7 @@ loading a simulation themselves. Keep [reader](readers.md) conventions and
 | Source | Main operations | Dependencies and limits |
 | --- | --- | --- |
 | [array_operations.py](../own_package/data_analysis/array_operations.py) | `dot_product`, `gradient`, `magnitude`, smoothing, periodic padding, radial profiles, time-array matching | NumPy/SciPy. `dot_product` returns both the dot product and cosine of the angle; zero-vector handling is not supplied. |
+| [power_spectrum.py](../own_package/data_analysis/power_spectrum.py) | `power_spectrum`, `radial_spectrum` | NumPy only; full-mode Fourier power and conservative radial shell reduction. |
 | [turbulence.py](../own_package/data_analysis/turbulence.py) | `turbulent_field` | Array operations; separates a weighted average or Gaussian bulk field from fluctuations. Returns `turb`, `bulk`, `turb_prof`. |
 | [velocity.py](../own_package/data_analysis/velocity.py) | `velocity_structure_function`, `cross_velocity_structure_function` | `helpers`, SciPy pairwise distances; yt-style dataset/data selection inputs, sample caps and bin settings. |
 | [helpers.py](../own_package/data_analysis/helpers.py) | Weighted percentile and filesystem/logging helpers | Used by velocity statistics. |
@@ -90,6 +91,90 @@ np.testing.assert_allclose(ens, 18)
 uniform and potential flows, spacing/axis conventions, invalid inputs, and
 second-order periodic convergence. Real simulation datasets are not qualified by
 those checks.
+
+## Power spectra
+
+[power_spectrum.py](../own_package/data_analysis/power_spectrum.py) provides two
+separate operations; neither loads files, changes a reader, or makes a plot.
+
+### N-dimensional mode power
+
+`power_spectrum(arr, spacing=1.0)` returns `(power, k_mag)`, both with exactly the
+input shape. The discrete Fourier transform decomposes the regularly sampled
+input into periodic wave modes. The normalization is:
+
+$$
+P_{\mathbf{m}} = \left|\frac{\widehat{a}_{\mathbf{m}}}{N_{\mathrm{cell}}}\right|^2,
+\qquad
+\sum_{\mathbf{m}} P_{\mathbf{m}}
+= \frac{1}{N_{\mathrm{cell}}}\sum_{\mathbf{j}} |a_{\mathbf{j}}|^2.
+$$
+
+Here $a_{\mathbf{j}}$ is the input value at spatial multi-index $\mathbf{j}$,
+$\widehat{a}_{\mathbf{m}}$ is its unnormalized discrete Fourier transform at
+Fourier-mode multi-index $\mathbf{m}$, and the hat denotes that transform.
+$N_{\mathrm{cell}}$ is the total number of input cells (the subscript labels
+the cell count), $P_{\mathbf{m}}$ is power in one mode, and $|\cdot|$ denotes
+complex magnitude. The two sums range over every Fourier mode and every spatial
+cell, respectively. The identity checks that total mode power equals mean-square
+input; it is not an integral-normalized or per-frequency-volume density.
+
+`k_mag` is angular wavenumber magnitude in radians per length, using
+`2 * np.pi * np.fft.fftfreq` for each dimension and Euclidean magnitude after
+broadcasting. `spacing` is a positive scalar or one positive step per **array
+axis**, not an implicit physical x/y/z mapping. The default means unit cell steps.
+Use the real simulation spacings to obtain physical wavenumbers.
+
+The mean/zero-frequency (DC) mode is retained. To measure fluctuations, subtract
+the mean explicitly before calling. There is no implicit window, detrending,
+one-sided folding/doubling, FFT shift, or de-aliasing. Both real and complex
+finite numeric input are accepted, with a full two-sided FFT. Arrays must be
+nonempty and regularly sampled on a Cartesian grid; no particle/AMR/nonuniform
+transform is supplied. Sampling and periodic-extension assumptions still matter.
+
+### Radial reduction
+
+`radial_spectrum(power, k_mag, bins=50)` accepts matching 2-D/3-D arrays and
+returns a plain dictionary:
+
+| Key | Meaning |
+| --- | --- |
+| `k` | Mean wavenumber of modes in each bin, not a geometric bin center. |
+| `power` | Sum of mode powers per shell; summing shells preserves total input power up to roundoff. |
+| `mean_power` | Shell power divided by its mode count, not the same statistic as shell total. |
+| `counts` | Number of modes in each shell, including zero-power modes. |
+| `bin_edges` | Actual histogram boundaries, including the last bin's right edge. |
+
+Supply a positive bin count or explicit strictly increasing finite edges covering
+all input wavenumbers. Incomplete edges are rejected rather than silently dropping
+power. Empty bins have zero total/count and NaN mean power/wavenumber; the DC bin
+has mean wavenumber zero if it contains only the zero mode. Degenerate all-zero
+wavenumbers use NumPy's automatic bin-range expansion unless edges are supplied.
+
+For a shell spectrum per unit angular wavenumber, divide shell `power` by
+`np.diff(bin_edges)` explicitly; then summing density times bin width recovers
+total power. No extra spherical-area factor is applied: shell totals already
+count the actual sampled modes. Near grid corners angular coverage is incomplete;
+inspect counts rather than assuming every shell samples a full sphere. Bin-local
+summation avoids subtracting cumulative sums dominated by a large DC mode.
+
+```python
+import numpy as np
+from own_package.data_analysis.power_spectrum import power_spectrum, radial_spectrum
+
+x, y = np.meshgrid(np.arange(8), np.arange(16), indexing="ij")
+field = np.cos(2 * np.pi * 3 * y / 16)
+power, k_mag = power_spectrum(field, spacing=(0.2, 0.3))
+shells = radial_spectrum(power, k_mag, bins=12)
+np.testing.assert_allclose(power.sum(), np.mean(field**2))
+np.testing.assert_allclose(shells["power"].sum(), power.sum())
+```
+
+[Regression checks](../tests/data_analysis/test_power_spectrum.py) cover Fourier
+normalization in 1-D through 4-D, DC/complex/Nyquist modes, wave peaks, phase-shift
+invariance, unequal spacing, 2-D/3-D shell conservation, empty bins, invalid inputs,
+and small resolved fluctuations beside a large DC mode. These checks do not
+establish an empirical turbulent scaling law or validate simulation sampling.
 
 ## Other scientific assumptions
 
