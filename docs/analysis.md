@@ -37,7 +37,61 @@ assert dot == 0
 assert cos_angle == 0
 ```
 
-## Scientific assumptions
+## Enstrophy
+
+The backend-independent `enstrophy(vel_list, spacing, axes=None, periodic=False)`
+helper in [array_operations.py](../own_package/data_analysis/array_operations.py)
+calculates the local half-squared curl:
+
+$$
+e(\mathbf{x}) = \frac{1}{2}|\boldsymbol{\omega}(\mathbf{x})|^2,
+\qquad \boldsymbol{\omega} = \nabla \times \mathbf{v}.
+$$
+
+Here $e$ is local enstrophy, $\mathbf{x}$ is position, $\mathbf{v}$ is the
+Cartesian velocity vector, $\boldsymbol{\omega}$ is vorticity, $\nabla\times$ is
+the curl operator using physical spatial derivatives, and $|\cdot|$ is the
+Euclidean vector magnitude. The equation turns velocity rotation into a scalar
+field; no density weighting, averaging, or volume integration is applied.
+
+Pass two velocity components for a 2-D grid, or three for a 3-D grid; all must
+have the same shape and at least three cells along every spatial axis. A scalar
+`spacing` means equal steps; otherwise supply positive finite steps in physical
+x/y/z order. `axes` maps that physical order to NumPy array axes, defaulting to
+`(0, 1)` or `(0, 1, 2)`. For an array stored in z/y/x order, use `axes=(2, 1, 0)`
+while still passing velocity components and spacings in x/y/z order. Never infer
+array-axis order from a reader's field names alone.
+
+`periodic=True` uses centered wrapped differences along all spatial axes and
+assumes the supplied data really is periodic. The default uses centered interior
+differences and second-order one-sided differences at nonperiodic edges, reusing
+the existing `gradient` wrapper. Integer fields are converted before taking
+differences. NaNs in velocity data propagate; they are not filled or filtered.
+
+Only uniform Cartesian grids are supported. This does not supply derivatives
+on raw AMR meshes, unstructured particles, nonuniform grids, spherical coordinates,
+or singleton-axis slices. It does not automatically add fields to a reader.
+With consistent velocity/length units, the returned field has inverse-time-squared
+units. Choose mean/integrated/density-weighted statistics explicitly afterward.
+For reader output, pass `out_dict["vel"]` after checking its axis order and the
+simulation's cell spacing; no field-name-to-coordinate inference is performed.
+
+```python
+import numpy as np
+from own_package.data_analysis.array_operations import enstrophy
+
+dx, dy = 0.2, 0.3
+x, y = np.meshgrid(np.arange(5) * dx, np.arange(6) * dy, indexing="ij")
+ens = enstrophy([-3 * y, 3 * x], spacing=(dx, dy))
+np.testing.assert_allclose(ens, 18)
+```
+
+[Analytic checks](../tests/data_analysis/test_enstrophy.py) cover solid rotation,
+uniform and potential flows, spacing/axis conventions, invalid inputs, and
+second-order periodic convergence. Real simulation datasets are not qualified by
+those checks.
+
+## Other scientific assumptions
 
 Specify periodicity, array axes, physical cell sizes, weighting, threshold sign,
 and sampling before interpreting a result. A connected component is not

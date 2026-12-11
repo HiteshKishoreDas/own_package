@@ -1,5 +1,44 @@
 # Post-0.1.0 issues
 
+## GitHub task #5 — enstrophy complete; commit, report and closure authorized
+
+2026-12-11. Read live [#5](https://github.com/HiteshKishoreDas/own_package/issues/5):
+"Add feature for Enstrophy from the data"; body "Maybe in data_read.py?", no
+comments. Searched existing code for curl/vorticity/enstrophy; only the existing
+NumPy gradient wrapper was available. Used shit-coder style and added one plain
+`enstrophy(vel_list, spacing, axes=None, periodic=False)` function beside it.
+It accepts reader velocity arrays without introducing backend-specific imports
+or changing the uncommitted reader fixes.
+
+Convention: local half-squared vorticity magnitude, no density weighting or
+automatic mean/volume integral. Supports two-component 2-D and three-component
+3-D real fields on uniform Cartesian grids. Explicit positive cell steps and
+physical-to-array axis mapping prevent implicit unit-spacing/axis assumptions.
+Periodic mode uses centered wrapped derivatives on all axes; nonperiodic mode
+reuses gradient with second-order edge stencils. At least three cells per axis.
+Shape/spacing/axis errors are rejected; NaN velocity values propagate. Raw AMR,
+particles, curvilinear/nonuniform grids and singleton axes are outside this API.
+
+Regression first failed because the function was absent, then passed. Analytic
+checks: solid rotation about z and all three axes; unequal spacings and reversed
+array order; 2-D rotation; constant/linear/cross-term potential flows; invalid
+inputs; periodic sine-shear convergence. Maximum errors decreased from
+0.0063925846 at 32 cells to 0.0016043180 at 64 cells, consistent with second order.
+Full worktree suite: 21 tests pass. Exact staged snapshot without unrelated
+reader/scatter edits or their tests: 19 tests pass, including all four enstrophy
+checks. Documentation: 125 relative links resolve, all five
+Python examples execute headlessly; whitespace check passes. Updated analysis
+guide defines the convention, units, boundaries and a reader-output usage path.
+No production dataset validation claimed. User requested the enstrophy commit
+first, then a GitHub work summary and closure. The focused commit excludes all
+unrelated reader/scatter edits. No branch push requested.
+
+## GitHub task #4 — committed 645d5b0 and closed
+
+Status update: documentation commit 645d5b0 created; completion summary posted
+and GitHub #4 closed as completed, verified 2026-12-11T06:58:45Z. Branch not pushed.
+The section below preserves pre-commit implementation evidence.
+
 ## GitHub task #4 — documentation complete; commit and closure authorized
 
 2026-12-11. Read live [#4](https://github.com/HiteshKishoreDas/own_package/issues/4):

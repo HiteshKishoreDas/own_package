@@ -24,6 +24,48 @@ def gradient(A, *args, **kwargs):
     return grad
 
 
+def enstrophy(vel_list, spacing, axes=None, periodic=False):
+    """Return local half-squared curl for 2-D/3-D Cartesian velocity components.
+    spacing and axes follow physical x/y/z order; nonperiodic edges use one-sided differences.
+    """
+    if len(vel_list) not in (2, 3) or any(np.iscomplexobj(v) for v in vel_list):
+        raise ValueError("vel_list must contain two or three real velocity components")
+    vel = [np.asarray(v, dtype=float) for v in vel_list]
+    dim = vel[0].ndim
+    if dim != len(vel) or any(v.shape != vel[0].shape for v in vel):
+        raise ValueError("velocity components must share a 2-D or 3-D shape matching their count")
+    if any(n < 3 for n in vel[0].shape):
+        raise ValueError("each spatial axis needs at least three cells")
+
+    step = np.asarray(spacing, dtype=float)
+    if step.ndim == 0:
+        step = np.full(dim, step)
+    if step.shape != (dim,) or not np.all(np.isfinite(step)) or np.any(step <= 0):
+        raise ValueError("spacing must be positive finite scalar or one step per physical axis")
+    axes = tuple(range(dim)) if axes is None else tuple(axes)
+    if (len(axes) != dim or
+            any(not isinstance(a, (int, np.integer)) or isinstance(a, bool) for a in axes) or
+            set(axes) != set(range(dim))):
+        raise ValueError("axes must map physical x/y/z to distinct array axes")
+
+    def deriv(v, i):
+        """Differentiate along physical axis i with the selected boundary rule."""
+        axis = axes[i]
+        if periodic:
+            return (np.roll(v, -1, axis=axis) - np.roll(v, 1, axis=axis)) / (2 * step[i])
+        return gradient(v, step[i], axis=axis, edge_order=2)
+
+    omega_z = deriv(vel[1], 0) - deriv(vel[0], 1)
+    ens = 0.5 * omega_z**2
+    if dim == 3:
+        omega_x = deriv(vel[2], 1) - deriv(vel[1], 2)
+        omega_y = deriv(vel[0], 2) - deriv(vel[2], 0)
+        ens += 0.5 * omega_x**2
+        ens += 0.5 * omega_y**2
+
+    return ens
+
+
 def magnitude(A):
     dim = len(A)
 
