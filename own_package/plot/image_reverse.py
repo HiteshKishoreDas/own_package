@@ -8,8 +8,7 @@
 import numpy as np
 import PIL.Image as pim
 import PIL.ImageOps as pio
-
-pim.MAX_IMAGE_PIXELS = 2000000000
+from PIL import ImageColor
 
 
 def image_arr(im_path):
@@ -22,6 +21,48 @@ def image_reverse(im_path):
 
 def image_modify(im_path, fn):
     return fn(np.array((pim.open(im_path))))
+
+
+def _rgb(color):
+    """Parse a named/hex color or a three-channel byte RGB tuple."""
+    value = ImageColor.getrgb(color) if isinstance(color, str) else color
+    value = np.asarray(value, dtype=float)
+    if (value.shape != (3,) or not np.all(np.isfinite(value)) or
+            np.any(value < 0) or np.any(value > 255) or np.any(value != np.rint(value))):
+        raise ValueError("colors must be names, RGB hex strings, or three integer channels in 0..255")
+    return value
+
+
+def dark_plot(im_path, lighten=0.35, neutral_tol=12, color_map=None, color_tol=20):
+    """Invert neutral screenshot pixels and lift colored pixels toward white.
+    Return a Pillow image; explicit color replacements override the automatic transform.
+    """
+    if not np.isfinite(lighten) or not 0 <= lighten <= 1:
+        raise ValueError("lighten must be within 0..1")
+    for value in (neutral_tol, color_tol):
+        if not np.isfinite(value) or not 0 <= value <= 255:
+            raise ValueError("color tolerances must be within 0..255")
+    pairs = [] if color_map is None else [(_rgb(old), _rgb(new)) for old, new in color_map.items()]
+    with pim.open(im_path) as image:
+        has_alpha = "A" in image.getbands() or "transparency" in image.info
+        rgba = np.array(pio.exif_transpose(image).convert("RGBA"))
+    # ponytail: full-image arrays; process tiles if very large images become memory-bound.
+    rgb = rgba[:, :, :3].astype(float)
+    neutral = rgb.max(axis=2) - rgb.min(axis=2) <= neutral_tol
+    mapped = np.zeros(neutral.shape, dtype=bool)
+
+    # Classify chroma, not brightness: dark blue/red must not become white text.
+    out_rgb = rgb + lighten * (255 - rgb)
+    out_rgb[neutral] = 255 - rgb[neutral]
+    for old, new in pairs:
+        match = np.max(np.abs(rgb - old), axis=2) <= color_tol
+        match &= ~mapped
+        out_rgb[match] = new
+        mapped |= match
+
+    rgba[:, :, :3] = np.rint(out_rgb).astype(np.uint8)
+    result = pim.fromarray(rgba if has_alpha else rgba[:, :, :3])
+    return result
 
 
 def fn_outflow_modify(A):

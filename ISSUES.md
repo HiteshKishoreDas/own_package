@@ -1,5 +1,60 @@
 # Post-0.1.0 issues
 
+## GitHub task #7 — selective screenshots complete; commit, report and closure authorized
+
+2026-12-11. User confirmed PNG/JPEG as primary inputs and approved neutral
+text/background/gray curves all inverting together, with colored curves also
+made lighter for black presentations. Optional explicit recoloring retained.
+No semantic black-text/black-curve separation or masks required by that rule.
+
+Added `dark_plot` beside the existing image helpers, using NumPy/Pillow:
+
+- Near-neutral classification uses RGB channel spread (`neutral_tol=12`), not
+  brightness, so dark saturated curves are not whitened as text. Neutral pixels
+  invert; colored pixels lift toward white with adjustable `lighten=0.35`.
+- Optional named/hex/byte-RGB `color_map` matches original pixels within per-channel
+  `color_tol=20`, applies exact target colors, and uses first-match/non-cascading
+  precedence. Mapping is global by pixel color, not a claim of curve recognition.
+- Read-only source, EXIF orientation respected, alpha preserved, dimensions not
+  resampled, returned Pillow image saved explicitly by the caller. Grayscale and
+  JPEG inputs become RGB. Existing full inversion/legacy fn_dark remain available.
+- Removed the module's global override increasing Pillow's image-size limit;
+  normal decoder safeguards remain active. Full-image arrays are deliberate;
+  tile processing deferred unless large images become memory-bound.
+
+Regressions first failed because the helper was absent, then passed. Full
+worktree suite: 53 tests pass. Four new checks cover exact neutral inversion,
+dark-blue hue/lightness, unchanged source image, lighten=0 preservation, exact
+mapping precedence, alpha, real JPEG/grayscale PNG I/O, and invalid options.
+Converted and visually inspected the existing external GO_2021 plot: black
+background/light text/axes and lighter original-hue curves. This does not prove
+perfect handling of all JPEG/anti-aliased/pastel/tinted-paper pixels; tolerances
+are explicit and docs state the pixel-classification limit.
+
+Docs: 139 links resolve, eight examples execute, two file-dependent recipes
+compile only. No new backend/dependency, vector/PDF processing, commit, external
+issue report or closure during implementation. User now authorized committing,
+reporting and closing #7. Unrelated AREPO/scatter edits remain excluded; no branch
+push requested.
+Exact staged #7 snapshot: 51 tests pass without unrelated AREPO/scatter edits or
+their tests. Bundled pyPLUTO retains the known invalid-escape docstring warning.
+
+## GitHub task #7 — earlier clarification record
+
+2026-12-11. User resumed #7 with a more specific requirement: invert external
+plot text/background while keeping curves unchanged, optionally recoloring
+curves. Asked which input formats to support (raster versus vector) and whether
+indistinguishable black/gray raster curves may use a protection mask or require
+best-effort automatic detection. These answers affect the actual algorithm and
+preservation claims; no new image code written while they are pending.
+
+Read existing `plot/image_reverse.py` and its call sites. `image_reverse` inverts
+all colors; `fn_dark` thresholds brightness and can whiten dark-colored curves,
+so neither already implements the requested preservation. Proposed an explicit
+old-color/new-color mapping for optional recoloring. Do not claim a raster
+algorithm can always distinguish identical black text and curve pixels.
+Unrelated AREPO/scatter edits preserved. No issue closure or external report.
+
 ## GitHub task #10 — kwargs forwarding complete; commit, report and closure authorized
 
 2026-12-11. User requested live #10 with /shit-coder. Issue has only the example

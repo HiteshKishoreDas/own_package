@@ -120,6 +120,57 @@ duplicate arguments, and native NumPy weighted/density results. This is a focuse
 line/histogram-wrapper improvement, not a blanket rewrite of all plotting APIs.
 Other image/colorbar/histogram plotting dictionaries retain their existing APIs.
 
+## External plots on a dark background
+
+Use `dark_plot` from [image_reverse.py](../own_package/plot/image_reverse.py) for
+PNG/JPEG screenshots. It returns a Pillow image; save it explicitly to a new path:
+
+```python
+# Requires an external screenshot; compile-only documentation example.
+from own_package.plot.image_reverse import dark_plot
+
+image = dark_plot(
+    "external_plot.png", lighten=0.35,
+    color_map={"#d62728": "#ff8080"},
+)
+image.save("external_plot_dark.png")
+```
+
+- Near-neutral pixels (white/black/gray) invert. This includes text, axes,
+  background, grid lines and gray/black curves; black curves become visible
+  against black instead of being left invisible.
+- Colored pixels are blended toward white using `lighten`, from 0 (unchanged)
+  to 1 (white). Hue is retained apart from byte rounding; saturation decreases.
+  The default is 0.35. Classification uses RGB channel spread, not brightness,
+  so a dark blue curve is not automatically treated as black text.
+- `neutral_tol=12` is the maximum RGB channel spread classed as neutral, on the
+  byte scale. Adjust it for JPEG noise or tinted paper. Larger values also risk
+  classifying low-saturation curve colors as neutral.
+- Optional `color_map` accepts Pillow color names, RGB hex strings or integer RGB
+  triples. It matches original colors within `color_tol=20` per channel, then
+  applies the target color exactly, overriding automatic inversion/lightening.
+  First matching mapping wins; replacements do not cascade. Use a smaller
+  tolerance for closely spaced palette colors and zero for exact matching.
+- Pixel dimensions are preserved except for honoring EXIF orientation. PNG alpha
+  is preserved. RGB/grayscale/JPEG inputs return RGB; alpha inputs return RGBA.
+  Save as PNG for lossless output; JPEG saving can alter colors. Convert RGBA to
+  RGB explicitly if JPEG output is needed. No implicit writes/overwrites occur.
+
+This is pixel classification, not OCR or semantic curve/text separation. Color
+matching affects all matching pixels, including legends and colored annotations.
+It cannot recover exact original strokes from JPEG loss or mixed anti-aliased
+pixels. Review the output, especially faint/pastel curves and tinted backgrounds.
+No PDF/SVG/vector processing or manual-mask interface is included in this version.
+Pillow's normal image-size safeguards remain enabled.
+
+The old `image_reverse` still inverts every color, and legacy `fn_dark` retains
+its earlier brightness-threshold behavior; neither is the new selective helper.
+[Pixel/file regressions](../tests/plot/test_dark_plot.py) cover neutral inversion,
+dark-colored curves, brightness/hue behavior, source preservation, original-color
+mapping, alpha, grayscale, JPEG/PNG I/O and invalid options. A repository external
+plot was also converted and visually inspected; no universal screenshot fidelity
+is claimed.
+
 ## Different meanings of projection/rendering
 
 - `plot_projection` sums a 3-D field along one array axis, optionally with weights.
