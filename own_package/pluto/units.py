@@ -1,4 +1,4 @@
-import lamfn as lf
+from own_package.pluto import lamfn as lf
 
 CONST_amu = 1.66053886e-24
 UNIT_DENSITY = 1.66053886e-24

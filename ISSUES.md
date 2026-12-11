@@ -1,5 +1,60 @@
 # Post-0.1.0 issues
 
+## GitHub task #6 — unified readers complete; commit, report and closure authorized
+
+2026-12-11. User requested trying live [#6](https://github.com/HiteshKishoreDas/own_package/issues/6)
+with /shit-coder. Scope: combine Athena/PLUTO reading and make adding fields easier,
+possibly with a field-name/function dictionary. Traced all reader callers and
+existing uncommitted predicate fixes before editing.
+
+- Reused `data_analysis/data_read.py:get_array` as the shared entry point, replacing
+  repeated field-by-backend branches with native field dictionaries and shared
+  derived temperature functions. No new reader class/factory/backend framework.
+- Added opt-in `field_fns` callbacks receiving cached `get(field)` access. Only
+  requested outputs and metadata are exposed. Missing names, cyclic dependencies,
+  invalid backends/arguments and metadata overrides fail explicitly.
+- Dedicated Athena and PLUTO APIs now delegate through thin wrappers, retaining
+  their argument defaults, legacy time/nlast/user-variable returns, PLUTO `temp`
+  spelling and coordinate `dx` side output. No array reordering or regridding.
+- Optional backend imports are lazy; direct Athena no longer imports yt or
+  pyPLUTO unnecessarily. Replaced PLUTO `eval` extraction with `getattr`.
+- Shared temperature conversion defaults to utils units; a caller can supply
+  `units=`. The legacy PLUTO wrapper explicitly uses its own units file. Changed
+  that file's lamfn import to its package-qualified path, leaving constants alone.
+  This removes prior import-order ambiguity rather than guessing one universal
+  simulation normalization. Native magnetic/tracer flags remain explicit.
+- Fixed combined-Athena dispatch fall-through as part of routing all backends
+  through the shared extractor. PLUTO directories are normalized for its bundled
+  filename concatenation; omitted combined PLUTO dim now actually defaults to 3.
+  The standalone wrapper still defaults to 2. AREPO remains outside this refactor.
+
+Initial regression failed importing the old combined reader without yt. Final
+worktree suite: 31 tests pass. Checks include three mocked backend adapters,
+single/all/empty fields, custom dependency caching/opt-in, cycles, unknown fields,
+explicit unit overrides, old wrappers, disabled nlast lookups, and argument errors.
+Also created and read actual tiny PLUTO grid/binary files and one-block Athena
+HDF5 files using the unmocked bundled readers. h5py was installed only into the
+existing disposable test environment. Native Athena test skips if h5py is absent.
+No production/AMR/VTK/real-yt dataset qualification claimed. The existing yt
+level-0, zero-origin sampling policy was preserved, not redesigned.
+
+Updated reader, dependency and utility guides. 129 relative links resolve and five
+self-contained Python examples execute; the new
+snapshot-dependent recipe was compiled but not executed as documentation. It is
+covered separately by adapter/native-file tests. No numerical changes to AREPO
+or scatter code for this issue. User authorized committing the unified-reader
+work, reporting it on GitHub, and closing #6. Unrelated AREPO/scatter code and
+their earlier uncommitted tests are excluded; no branch push requested.
+Exact staged snapshot: 29 tests pass without those unrelated files. A bundled
+pyPLUTO docstring emits a pre-existing invalid-escape SyntaxWarning on Python 3.14;
+no vendored documentation edits made for this issue.
+
+## GitHub task #5 — committed 3921027 and closed
+
+Status update: enstrophy commit 3921027 created; completion summary posted and
+GitHub #5 closed, verified 2026-12-11T07:20:16Z. Branch not pushed. The section
+below preserves pre-commit implementation evidence.
+
 ## GitHub task #5 — enstrophy complete; commit, report and closure authorized
 
 2026-12-11. Read live [#5](https://github.com/HiteshKishoreDas/own_package/issues/5):

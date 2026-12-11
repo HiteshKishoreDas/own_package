@@ -14,6 +14,10 @@ navigation; use the source-level edges here for actual import direction.
 flowchart LR
     ar[athena.data_read] --> av[athena_vis_code.athena_read]
     ar --> un[utils.units]
+    ar --> mix[data_analysis.data_read]
+    pw[pluto.data_read] --> mix
+    pw --> pu[pluto.units]
+    pu --> lf[pluto.lamfn]
     mix[data_analysis.data_read] --> av
     mix --> pp[pluto.pyPLUTO]
     mix --> un
@@ -42,11 +46,11 @@ import order resolves identically.
 
 | Importing module | Internal dependencies | Important external requirements |
 | --- | --- | --- |
-| [Athena reader](../own_package/athena/data_read.py) | Bundled athena_read, utils units | NumPy, yt; HDF5 support for athdf |
+| [Athena reader](../own_package/athena/data_read.py) | Shared reader, bundled athena_read, utils units | NumPy; h5py for direct athdf or yt only when selected |
 | [History](../own_package/athena/history.py) | Array operations | NumPy; SciPy through array operations |
-| [PLUTO reader](../own_package/pluto/data_read.py) | Bundled pyPLUTO, short `units` import | NumPy and bundled reader requirements |
+| [PLUTO reader](../own_package/pluto/data_read.py) | Shared reader, explicit pluto units/lamfn | NumPy and bundled reader requirements |
 | [AREPO reader](../own_package/arepo/data_read.py) | Utils units | NumPy, yt |
-| [Combined reader](../own_package/data_analysis/data_read.py) | Bundled athena_read/pyPLUTO, units | NumPy, yt |
+| [Combined reader](../own_package/data_analysis/data_read.py) | Bundled athena_read/pyPLUTO loaded on demand, utils units | NumPy; h5py or yt only for the selected backend |
 | [Clumps](../own_package/data_analysis/clump_analysis.py) | plot_3d | NumPy, SciPy, NetworkX, scikit-learn, Matplotlib, CMasher |
 | [Coherence](../own_package/data_analysis/coherence.py) | Array operations, local tensor implementation, timer | structure_tensor, NumPy, Matplotlib, CMasher |
 | [Velocity statistics](../own_package/data_analysis/velocity.py) | helpers | NumPy, SciPy, Matplotlib; caller-provided yt-style data |

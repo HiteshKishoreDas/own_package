@@ -1,207 +1,121 @@
+"""Shared Athena/yt/PLUTO extraction with lazy, cached field calculations."""
 
-import numpy as np
-import yt
-import sys
+from importlib import import_module
 import os
-import gc
+import numpy as np
 
-cwd = os.path.dirname(__file__)
-package_abs_path = cwd[:-len(cwd.split('/')[-1])]
-
-sys.path.insert(0, f'{package_abs_path}athena/athena_vis_code/')
-import athena_read as ar
-
-sys.path.insert(0, f'{package_abs_path}pluto/')
-import pyPLUTO
-import pyPLUTO.pload as pp
-
-sys.path.insert(0, f'{package_abs_path}utils/')
-import units as un
+from own_package.utils import units as un
 
 
-def get_array ( fn:str = None, N:int = None,  
-                dir_name:str = None, 
-                fields:list = ['all'],  
-                dim:int = None, 
-                method:str = 'athena', 
-                MHD_flag:bool = False, 
-                trc_flag:bool = False, 
-                trc_N:int = 1,
-                user_var_N:int = 1          ):
+def get_array(fn=None, N=None, dir_name=None, fields=None, dim=None,
+              method="athena", MHD_flag=False, trc_flag=False, trc_N=1,
+              user_var_N=1, field_fns=None, units=None, nlast_flag=True):
+    """Read selected fields; custom field_fns receive a cached get(field) callback.
+    Array order stays backend-native; units defaults to utils.units.
     """
-    Function to read simulation data
-
-    Args:
-        fn (str, optional): Path to the file to read, used for method 'athena' and 'yt'. Defaults to None.
-        N (int, optional): Number of the snapshot to read, used for method 'pluto'. Defaults to None.
-        dir_name (str, optional): Path to the output directory with snapshots, used for method 'pluto'. Defaults to None.
-        fields (list, optional): List of fields that need to be read. Defaults to ['all'].
-        dim (int, optional): Dimensions of the output, used in method 'pluto'. Defaults to None.
-        method (str, optional): Method of data reading. Available methods: 'athena', 'yt', 'pluto'. Defaults to 'athena'.
-        MHD_flag (bool, optional): True for MHD simulation data. Defaults to False.
-        trc_flag (bool, optional): True for presence of tracer quantity. Defaults to False.
-        trc_N (int, optional): Number of tracers. Defaults to 1.
-        user_var_N (int, optional): Number of user-defined variables. Defaults to 1.
-
-    Returns:
-        Dict: Dictionary with the required fields
-    """
-
     out_dict = {}
+    field_dict = {}
+    units = un if units is None else units
+    fields = ["all"] if fields is None else fields
+    fields = [fields] if isinstance(fields, str) else list(fields)
+    fields = ["user_out_var" if f == "user_var" else f for f in fields]
 
+    if method not in ("athena", "yt", "pluto"):
+        raise ValueError("method must be 'athena', 'yt' or 'pluto'")
+    if method in ("athena", "yt") and fn is None:
+        raise ValueError(f"fn is required for method '{method}'")
+    if method == "pluto":
+        if N is None or dir_name is None:
+            raise ValueError("N and dir_name are required for method 'pluto'")
+        dim = 3 if dim is None else dim
+        if not isinstance(dim, (int, np.integer)) or isinstance(dim, bool) or dim not in (1, 2, 3):
+            raise ValueError("PLUTO dim must be 1, 2 or 3")
+        # The bundled reader concatenates filenames onto its directory argument.
+        dir_name = os.path.join(os.fspath(dir_name), "")
 
-    if method=='athena':
-        if fn is None:
-            print("get_array(): fn required for method 'athena' ... ")
-            exit()
-
+    if method == "athena":
+        ar = import_module("own_package.athena.athena_vis_code.athena_read")
         ds = ar.athdf(fn)
-        out_dict['time'] = ds['Time']
-
-    if method=='yt':
-        if fn is None:
-            print("get_array(): fn required for method 'athena' ... ")
-            exit()
-
+        out_dict["time"] = ds["Time"]
+        field_dict["rho"] = lambda get: ds["rho"]
+        field_dict["prs"] = lambda get: ds["press"]
+        field_dict["coord"] = lambda get: [ds[f"x{i}v"] for i in range(1, 4)]
+        field_dict["vel"] = lambda get: [ds[f"vel{i}"] for i in range(1, 4)]
+        field_dict["B"] = lambda get: [ds[f"Bcc{i}"] for i in range(1, 4)]
+        field_dict["trc"] = lambda get: [ds[f"r{i}"] for i in range(trc_N)]
+        field_dict["user_out_var"] = lambda get: [ds[f"user_out_var{i}"] for i in range(user_var_N)]
+    elif method == "yt":
+        yt = import_module("yt")
         ds = yt.load(fn)
-      
-        all_data_level_0_hyd = ds.covering_grid(
-            level=0, left_edge=[0, 0.0, 0.0], dims=ds.domain_dimensions
-
-        )
-
-        out_dict['time'] = ds.current_time
-
-    elif method=='pluto':
-        if (N is None):
-            print("get_array(): N required for method 'pluto' ... ")
-            exit()
-        elif (dir_name is None):
-            print("get_array(): dir_name required for method 'pluto' ... ")
-            exit()
-        elif (dim is None):
-            print("get_array(): dim not provided for method 'pluto' ... ")
-            print("get_array(): dim has defaulted to 3              ... ")
-
-        nlinf = pyPLUTO.nlast_info(w_dir=dir_name)
-        D = pp.pload(N, w_dir=dir_name)
-
-        out_dict['time'] = D.SimTime
-        out_dict['nlast'] = nlinf.get('nlast')
-
-        # Define scope for eval(), uses global scope by default
-        scope=locals()
-
-        x_dim = {1 : ['x1'], 
-                 2 : ['x1', 'x2'], 
-                 3 : ['x1', 'x2', 'x3'] }
-
+        grid = ds.covering_grid(level=0, left_edge=[0, 0, 0], dims=ds.domain_dimensions)
+        out_dict["time"] = ds.current_time
+        field_dict["rho"] = lambda get: np.array(grid["density"])
+        field_dict["prs"] = lambda get: np.array(grid["press"])
+        field_dict["coord"] = lambda get: [np.array(grid[("gas", name)]) for name in ("x", "y", "z")]
+        field_dict["vel"] = lambda get: [np.array(grid[f"vel{i}"]) for i in range(1, 4)]
+        field_dict["B"] = lambda get: [np.array(grid[f"Bcc{i}"]) for i in range(1, 4)]
+        field_dict["user_out_var"] = lambda get: np.array(grid["user_out_var"])
     else:
-        print("get_array(): Invalid method, method has be one of 'athena', 'yt' or 'pluto' ... ")
-        exit()
+        pp = import_module("own_package.pluto.pyPLUTO")
+        ds = pp.pload.pload(N, w_dir=dir_name)
+        out_dict["time"] = ds.SimTime
+        if nlast_flag:
+            out_dict["nlast"] = pp.nlast_info(w_dir=dir_name).get("nlast")
+        field_dict["rho"] = lambda get: ds.rho
+        field_dict["prs"] = lambda get: ds.prs
+        field_dict["coord"] = lambda get: [getattr(ds, f"x{i}") for i in range(1, dim + 1)]
+        field_dict["dx"] = lambda get: [getattr(ds, f"dx{i}") for i in range(1, dim + 1)]
+        field_dict["vel"] = lambda get: [getattr(ds, f"vx{i}") for i in range(1, dim + 1)]
+        field_dict["B"] = lambda get: [getattr(ds, f"bx{i}") for i in range(1, dim + 1)]
+        field_dict["trc"] = lambda get: [getattr(ds, f"trc{i}") for i in range(trc_N)]
 
+    field_dict["T"] = lambda get: get("prs") / get("rho") * units.KELVIN * units.mu
+    field_dict["temp"] = lambda get: get("T")
+    field_dict["logT"] = lambda get: np.log10(get("T"))
+    all_fields = ["coord", "rho", "prs", "T", "logT", "vel"]
+    if MHD_flag:
+        all_fields.append("B")
+    if trc_flag and method != "yt":
+        all_fields.append("trc")
+    if field_fns:
+        if any(not callable(fn) for fn in field_fns.values()):
+            raise ValueError("field_fns values must be callable")
+        if set(field_fns) & {"time", "nlast"}:
+            raise ValueError("field_fns cannot override snapshot metadata")
+        field_dict.update(field_fns)
 
-    if 'coord' or 'all' in fields:
-        
-        if method == 'athena':
-            out_dict['coord'] = [ds['x1v'], ds['x2v'], ds['x3v']]
+    wanted = []
+    for field in fields:
+        wanted.extend(all_fields if field == "all" else [field])
+    if method == "pluto" and "coord" in wanted:
+        wanted.append("dx")
+    cache = dict(out_dict)
+    active = set()
 
-        elif method == 'yt':
-            out_dict['coord'] = [ np.array(all_data_level_0_hyd[('gas','x')]) ,
-                                  np.array(all_data_level_0_hyd[('gas','y')]) ,
-                                  np.array(all_data_level_0_hyd[('gas','z')]) ] 
+    def get(field):
+        """Resolve a field once; catch missing names and recursive dependencies."""
+        if field in cache:
+            return cache[field]
+        if field not in field_dict:
+            raise ValueError(f"Unknown field '{field}' for method '{method}'")
+        if field == "B" and not MHD_flag:
+            raise ValueError("B requires MHD_flag=True")
+        if field == "trc" and not trc_flag:
+            raise ValueError("trc requires trc_flag=True")
+        if field in active:
+            raise ValueError(f"Field dependency cycle at '{field}'")
+        active.add(field)
+        try:
+            cache[field] = field_dict[field](get)
+        finally:
+            active.remove(field)
+        return cache[field]
 
-        elif method == 'pluto':
-            coord_dim = ['D.' +xd for xd in x_dim[dim]]
-            dx_dim    = ['D.d'+xd for xd in x_dim[dim]]
-
-            out_dict['coord'] = [ eval(cd, scope) for cd in coord_dim]
-            out_dict['dx']    = [ eval(dd, scope) for dd in dx_dim   ]
-
-    if 'rho' or 'all' in fields:
-        if method == 'athena':
-            out_dict['rho'] = ds['rho']
-
-        elif method == 'yt':
-            out_dict['rho'] = np.array(all_data_level_0_hyd["density"])
-
-        elif method == 'pluto':
-            out_dict['rho'] = D.rho
-
-    if 'prs' or 'all' in fields:
-        if method == 'athena':
-            out_dict['prs']   = ds['press']
-
-        elif method == 'yt':
-            out_dict['prs']   = np.array(all_data_level_0_hyd["press"])
-
-        elif method == 'pluto':
-            out_dict['prs']   = D.prs
-
-
-    if 'T' or 'logT' or 'all' in fields:
-        if method == 'athena':
-            rho_arr  = ds['rho']
-            P_arr    = ds['press']
-
-        elif method == 'yt':
-            rho_arr  = np.array(all_data_level_0_hyd["density"])
-            P_arr    = np.array(all_data_level_0_hyd["press"])
-
-        if method == 'pluto':
-            P_arr    = D.prs
-            rho_arr  = D.rho
-
-        T_arr    = (P_arr/rho_arr) * un.KELVIN * un.mu
-
-        if 'T' or 'all' in fields:
-            out_dict['T'] = T_arr
-        if 'logT' or 'all' in fields:
-            out_dict['logT'] = np.log10(T_arr)
-
-        del P_arr
-        del rho_arr
-        del T_arr
-        gc.collect()
-
-
-    if 'vel' or 'all' in fields:
-        if method == 'athena':
-            out_dict['vel'] = [ds["vel1"], ds["vel2"], ds["vel3"]]
-
-        if method == 'yt':
-            out_dict['vel'] = [ np.array(all_data_level_0_hyd["vel1"]),
-                                np.array(all_data_level_0_hyd["vel2"]), 
-                                np.array(all_data_level_0_hyd["vel3"])  ]
-
-        elif method == 'pluto':
-            v_dim = ['D.v'+xd for xd in x_dim[dim]]
-            out_dict['vel'] = [eval(vd, scope) for vd in v_dim]
-
-
-    if MHD_flag and ('B' or 'all' in fields):
-        if method == 'athena':
-            out_dict['B'] = [ds["Bcc1"], ds["Bcc2"], ds["Bcc3"]]
-
-        elif method == 'yt':
-            out_dict['B'] = [ np.array(all_data_level_0_hyd["Bcc1"]) , 
-                              np.array(all_data_level_0_hyd["Bcc2"]) ,
-                              np.array(all_data_level_0_hyd["Bcc3"]) ]
-
-        elif method == 'pluto':
-            B_dim = ['D.b'+xd for xd in x_dim[dim]]
-            out_dict['B'] = [eval(bd, scope) for bd in B_dim]
-
-    if 'user_var' in fields:
-        if method == 'athena':
-            out_dict['user_out_var'] = [ds[f"user_out_var{i}"] for i in range(user_var_N)]
-
-    if trc_flag and ('trc' or 'all' in fields):
-        if method == 'athena':
-            out_dict['trc'] = [ds[f"r{i}"] for i in range(trc_N)]
-
-        if method == 'pluto':
-            trc_list = [f'D.trc{ti}' for ti in range(trc_N)]
-            out_dict['trc'] = [eval(tl, scope) for tl in trc_list]
+    for field in wanted:
+        if field == "B" and not MHD_flag:
+            continue
+        if field == "trc" and not trc_flag:
+            continue
+        out_dict[field] = get(field)
 
     return out_dict

@@ -24,8 +24,9 @@ or composition without identifying the simulation's matching normalization.
 
 [pluto/units.py](../own_package/pluto/units.py) is a separate file. Older short
 imports named `units` can resolve differently depending on import order and
-`sys.path` edits. Prefer qualified imports for new code; existing readers need
-their import path traced before interpreting derived temperatures.
+`sys.path` edits. The development shared reader and PLUTO compatibility wrapper
+now use explicit imports/unit selection; see [Readers](readers.md). Other older
+modules still need their import path traced before interpreting temperatures.
 
 ## Other helpers
 
