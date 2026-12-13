@@ -23,6 +23,7 @@ flowchart LR
     mix --> un
     hist[athena.history] --> ao[data_analysis.array_operations]
     spec[data_analysis.power_spectrum] --> np[external NumPy]
+    run[athena.run_files] --> fs[stdlib pathlib and re]
     turb[data_analysis.turbulence] --> ao
     coh[data_analysis.coherence] --> ao
     coh --> sto[data_analysis.structure_tensor_own]
@@ -56,6 +57,7 @@ import order resolves identically.
 | [Coherence](../own_package/data_analysis/coherence.py) | Array operations, local tensor implementation, timer | structure_tensor, NumPy, Matplotlib, CMasher |
 | [Velocity statistics](../own_package/data_analysis/velocity.py) | helpers | NumPy, SciPy, Matplotlib; caller-provided yt-style data |
 | [Power spectra](../own_package/data_analysis/power_spectrum.py) | None | NumPy FFT and binning; no reader or plotting dependency |
+| [Run-file generators](../own_package/athena/run_files.py) | None | Python stdlib pathlib/re; no scan imports or scheduler execution |
 | [2-D images](../own_package/plot/plot_2d_image.py) | Units, timer | NumPy, Matplotlib, CMasher; LIC only when requested in development |
 | [2-D lines](../own_package/plot/plot_2d_line.py) | Array operations, existing text path-effect helper | NumPy, Matplotlib, CMasher; SciPy through array operations |
 | [Projection](../own_package/plot/projection_render.py) | None | NumPy; stdlib concurrent.futures |

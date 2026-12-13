@@ -1,5 +1,50 @@
 # Post-0.1.0 issues
 
+## GitHub task #1 — generators complete; commit, report and closure authorized
+
+2026-12-12. Resumed #1. Exact local filename/Spotlight and GitHub code searches
+still found nothing. Inspected trees of likely user-owned simulation/script
+repositories and found both originals in the private scripts_for_everything repo,
+under athena/parameter_scan_scripts. Read create_job_script.py, create_input.py,
+their para_scan settings and the to_run_em_all caller; no source code was run.
+Earlier absence reports were limited search results, not proof the files did
+not exist. No run-specific private configuration/templates were copied.
+
+Added one stdlib-only `athena/run_files.py` module, consolidating the duplicate
+literal tag writers while retaining `jobscript_new` and `input_new` names:
+
+- Both take resolved dictionaries plus explicit template/output paths, preserving
+  !!NAME!! tags. Caller selects scan indices, filenames and physical parameters;
+  there are no para_scan/global imports or hidden scheduler/cluster defaults.
+- `input_new` preserves the original disabled-field branch: B_flag=False/0 sets
+  B_X/B_Y/B_Z to 0.0 without mutating caller settings. Missing magnetic values
+  remain errors when enabled and requested by the template.
+- Common writer rejects missing/None values and unresolved tags before creating
+  output. Literal replacement preserves shell braces/variables and does not
+  evaluate strings or recursively expand replacement tags.
+- Existing output files are protected by exclusive creation; parent directories
+  must already exist. No folder copying, compilation, module sourcing, scheduler
+  invocation or execution was migrated from the old runner.
+
+Regression first failed because the module was absent, then passed. Worktree
+suite: 56 tests pass. Three focused checks cover original job-tag names,
+non-execution markers, shell variables, shell syntax via bash -n only, selected
+input values, magnetic flags, unchanged settings, missing/unresolved values and
+no-clobber behavior. No actual Athena parser or production cluster qualification
+claimed. Templates were not in the inspected source tree; caller supplies them.
+Docs: 142 relative links resolve; nine safe examples execute; two file-dependent
+recipes compile only. Whitespace check passes. User authorized committing #1,
+reporting the work and closing it. No branch push/release requested. Unrelated
+AREPO/scatter edits remain excluded.
+Exact staged #1 snapshot: 54 tests pass without unrelated source edits/tests;
+the known bundled pyPLUTO docstring warning is unchanged.
+
+## GitHub task #7 — committed 82daea5 and closed
+
+Selective screenshot commit 82daea5 created, reported and #7 closed as completed;
+verified CLOSED at 2026-12-11T20:06:38Z. Exact staged snapshot had 51 passing tests.
+No branch push. Earlier implementation evidence follows.
+
 ## GitHub task #7 — selective screenshots complete; commit, report and closure authorized
 
 2026-12-11. User confirmed PNG/JPEG as primary inputs and approved neutral

@@ -11,7 +11,8 @@ not every Python file is a safe importable API.
 - [Plotting](plotting.md): slices, histograms, transfer-controlled rendering,
   single-image projection, and worker budgets.
 - [Cooling](cooling.md): cooling tables, fits, and cooling times.
-- [Utilities](utilities.md): units, timing, physical estimates, and exploratory code.
+- [Utilities](utilities.md): units, timing, job/input template generation, physical
+  estimates, and exploratory code.
 - [Dependencies](dependencies.md): actual module imports, external requirements,
   and the distinction between import dependencies and data flow.
 
