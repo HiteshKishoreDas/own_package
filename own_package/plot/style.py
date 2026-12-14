@@ -167,8 +167,14 @@ def polish(target):
     return target
 
 
-def subplots(*args, naked=False, **kwargs):
+def subplots(*args, naked=False, profile=None, **kwargs):
     """Create ordinary Matplotlib subplots and polish ticks; no implicit style."""
+    if profile is not None:
+        from .export import _profile
+        if 'figsize' in kwargs or 'dpi' in kwargs:
+            raise ValueError('Use profile or explicit figsize/dpi, not both')
+        size, dpi, _ = _profile(profile)
+        kwargs.update(figsize=size, dpi=dpi)
     fig, ax = plt.subplots(*args, **kwargs)
     if naked:
         from .layout import naked as hide_axes

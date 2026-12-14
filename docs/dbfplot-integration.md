@@ -159,3 +159,16 @@ fixed-aspect/datalim preflight. No automatic image stretching or limit changes.
 Layout and naked PNG showcases rendered and visually inspected; usage updated.
 Next: generalized outlines/selective rasterization and profile-sized, metadata-
 recording PDF/PNG/explicit-SVG export; test dimensions, fonts and transparency.
+
+## Batch 4 receipt — effects and export
+
+Batch 3 committed as a3174a5. Added prevalidated generalized outlines reusing
+text_outline, selective rasterization, five figure/export profiles, fixed-canvas
+PDF/PNG and explicit SVG, font embedding and version metadata. Existing files
+protected by default; no implicit crop/resize/style/close. Naked unsafe mutations
+rejected before draw. 72 working-tree tests pass, including PNG dimensions,
+PDF FontFile2/no Type3, metadata, transparency restoration and no-file preflight.
+Export PNG visually inspected, PDF generated; code and usage documented.
+Next: full structured audit diagnostics, strict mode/exemptions and export
+preflight integration. Showcase a bad figure, repairs and narrow exceptions;
+verify strict failure creates no files and cannot bypass scientific safety.
