@@ -2,7 +2,7 @@
 
 [Home](index.md) · [Usage](plotting.md) · [Implementation receipts](dbfplot-integration.md)
 
-Development additions after v0.2.0. Independent Matplotlib implementations,
+Presentation additions in v0.3.0. Independent Matplotlib implementations,
 inspired by dbfplot 0.15.0 public features; licensed font/palette data retain
 their notices. No private Python source or runtime dbfplot dependency.
 

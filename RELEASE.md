@@ -1,4 +1,56 @@
-# own-package 0.2.0
+# own-package 0.3.0
+
+2026-12-14. Presentation feature release, including all remaining local fixes.
+
+## Changes since 0.2.0
+
+- Opt-in styles, scoped settings, five bundled font families and tick polishing.
+- Nineteen qualitative palettes; CMasher/Crameri sampling (cmcrameri is now a
+  core dependency); synchronized continuous/discrete line-color scales.
+- Matched and inset colorbars, peer-panel balancing and naked snapshots.
+- Generalized outlines, selective rasterization, five export profiles, uncropped
+  PDF/PNG and explicit SVG with font embedding and version metadata.
+- Structured figure audits, exact exemptions and strict pre-export checks.
+- Public presentation API and optional image-helper colorbar modes, preserving
+  legacy defaults. Weighted projection now accepts explicit NumPy weight arrays.
+- Restored exact native full-range colormap fidelity, including alpha and
+  under/over colors; only explicitly truncated maps use a sampled lookup table.
+- AREPO temperature field selection no longer returns unrequested companion
+  fields. 3D colors/scatter use supported Matplotlib colormap and axis APIs.
+
+## Compatibility and validation scope
+
+See [showcases](docs/showcase.md), [usage](docs/plotting.md) and the
+[compatibility review](docs/compatibility-review.md). New styling is opt-in;
+styles, outline widths and export policies are not drop-in replacements for
+every legacy call. No private dbfplot runtime dependency or Python source copy;
+third-party font/palette assets retain their notices. Revert by pinning v0.2.0;
+published version tags must never be moved.
+
+Release gate: test the full committed source, build wheel/sdist, install the wheel
+in a fresh environment outside the checkout, rerun all tests, check dependencies
+and resources, and render the integrated strict-audit showcase. Publish wheel,
+source archive and SHA256SUMS on GitHub by pushing only the release tag; main
+remains unchanged and this is not a PyPI publication.
+
+Qualification is local macOS ARM64 / Python 3.14, synthetic arrays and small
+native-reader fixtures. External TeX rendering, arbitrary GUI backends, older
+runtimes, real cluster/production datasets and scientific approval remain
+outside these checks. LIC-containing extras retain their Python 3.14 dependency
+resolution limitation. Tests do not certify heuristic audit completeness.
+
+Verified for this release: 84 tests pass in the full staged source snapshot and
+all 84 pass against the fresh installed wheel outside the checkout. Wheel/sdist
+build successfully, pip check is clean, and installed version/resource checks
+confirm 0.3.0, 20 font faces, five font notices and 19 qualitative palettes.
+Integrated and color-fidelity showcases render with strict audits from the
+installed wheel. Expected intentional-size audit and historical PLUTO docstring
+warnings remain. Reader regression tests now resolve the installed package path
+rather than assuming a checkout beside the tests.
+
+---
+
+# own-package 0.2.0 (historical)
 
 2026-12-14. Feature release of the committed post-baseline GitHub issue work.
 No dbfplot integration. Published tags remain immutable; pin v0.1.0 to roll back.

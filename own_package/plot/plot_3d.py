@@ -80,7 +80,7 @@ def lin_alpha(c_arr, log_flag=False, cut=0.0, cut_above=False):
 
 
 def make_color(c_arr, alpha_arr, cmap_name, log_flag=False):
-    cmap = mt.cm.get_cmap(cmap_name)
+    cmap = mt.colormaps.get_cmap(cmap_name)
 
     if log_flag:
         cb_qnt = np.copy(np.log10(c_arr))
@@ -95,7 +95,7 @@ def make_color(c_arr, alpha_arr, cmap_name, log_flag=False):
 
 
 def make_color_voxel(c_arr, alpha_arr, cmap_name, log_flag=False):
-    cmap = mt.cm.get_cmap(cmap_name)
+    cmap = mt.colormaps.get_cmap(cmap_name)
 
     if log_flag:
         cb_qnt = np.copy(np.log10(c_arr))
@@ -227,15 +227,14 @@ def render_scatter_3d(
         c=color_arr,
         s=pnt_size,
         edgecolors="None",
-        cmap=cmap,
         depthshade=True,
     )
 
     ax.view_init(elev=view[0], azim=view[1])
 
-    ax.w_xaxis.set_pane_color((1.0, 1.0, 1.0, 0.0))
-    ax.w_yaxis.set_pane_color((1.0, 1.0, 1.0, 0.0))
-    ax.w_zaxis.set_pane_color((1.0, 1.0, 1.0, 0.0))
+    ax.xaxis.set_pane_color((1.0, 1.0, 1.0, 0.0))
+    ax.yaxis.set_pane_color((1.0, 1.0, 1.0, 0.0))
+    ax.zaxis.set_pane_color((1.0, 1.0, 1.0, 0.0))
 
     return fig, ax, sc
 

@@ -237,3 +237,13 @@ alpha and under/over colors. Explicit truncated ranges retain their documented
 native/regressed/fixed comparison inspected. 84 full-tree and 82 isolated staged
 snapshot tests pass. Other opt-in style/outline/export/layout differences remain
 unchanged. No push/release; no changes to the preserved unrelated local edits.
+
+## 0.3.0 release preparation
+
+User requested committing everything and publishing a release. Remaining AREPO
+field-selection and modern 3D-render changes/tests are now included rather than
+excluded. Release/version/docs updated to 0.3.0; reader test resolves package
+location for installed-wheel validation. All 84 source-snapshot and fresh
+installed-wheel tests pass; wheel/sdist, pip check, resources and both strict
+integrated/fidelity showcases pass. Release notes record scope/limits. Only the
+new release tag is pushed; no main merge or PyPI publication.

@@ -31,9 +31,9 @@ Core NumPy, SciPy, Matplotlib, CMasher and cmcrameri requirements are in
 experiment script or optional backend will run.
 
 The import name is `own_package`; the distribution name is `own-package`.
-The tagged [0.2.0 release](../RELEASE.md) includes lazy LIC loading and projection
-workers. The new dbfplot-inspired presentation tools are in the development
-checkout; see the [showcase and feature map](showcase.md).
+The [0.3.0 release](../RELEASE.md) includes lazy LIC loading, projection workers
+and the dbfplot-inspired presentation tools; see the
+[showcase and feature map](showcase.md).
 These docs describe source interfaces; local findings and implementation states
 are recorded separately in [ISSUES.md](../ISSUES.md).
 

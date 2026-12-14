@@ -5,10 +5,10 @@ Start with the [documentation](docs/index.md): installation, runnable examples,
 module guides, and the [dependency map](docs/dependencies.md). The linked Markdown
 also works as an Obsidian vault; no plugin or documentation build is required.
 
-Development now includes dbfplot-inspired styles/fonts, 19 palettes, synchronized
+Release 0.3.0 includes dbfplot-inspired styles/fonts, 19 palettes, synchronized
 line colorbars, matched/inset bars, naked snapshots, effects, export and audits.
 All styling is opt-in; no private dbfplot installation required. See the
-[showcase and feature map](docs/showcase.md). These additions are not in v0.2.0.
+[showcase and feature map](docs/showcase.md).
 
 To start using the package, run `pip install -e .` in the cloned repository.
 
@@ -18,15 +18,15 @@ Then you can use the function as `p2i.plot_streamline()`.
 
 NOTE: Scipy sometimes doesn't get installed with conda. Install it in the environment using pip instead!
 
-## Release 0.2.0
+## Release 0.3.0
 
-This includes the completed post-baseline issue work, before any dbfplot integration.
+This includes the post-baseline issue work and dbfplot-inspired presentation tools.
 Download the wheel or source distribution from the
-[GitHub release](https://github.com/HiteshKishoreDas/own_package/releases/tag/v0.2.0).
+[GitHub release](https://github.com/HiteshKishoreDas/own_package/releases/tag/v0.3.0).
 See [release notes](RELEASE.md) for features and qualification limits.
 
 Core dependencies install automatically. For image plotting (including LIC),
-install `pip install 'own-package[plot] @ git+https://github.com/HiteshKishoreDas/own_package.git@v0.2.0'`.
+install `pip install 'own-package[plot] @ git+https://github.com/HiteshKishoreDas/own_package.git@v0.3.0'`.
 Other extras are `athena`, `pluto`, `data_analysis`, and `test`; their dependencies
 are separate from the core install. Some experiment scripts require additional
 tools or local simulation data. The structure-tensor fork is not bundled.
