@@ -167,8 +167,11 @@ def polish(target):
     return target
 
 
-def subplots(*args, **kwargs):
+def subplots(*args, naked=False, **kwargs):
     """Create ordinary Matplotlib subplots and polish ticks; no implicit style."""
     fig, ax = plt.subplots(*args, **kwargs)
+    if naked:
+        from .layout import naked as hide_axes
+        hide_axes(ax)
     polish(fig)
     return fig, ax

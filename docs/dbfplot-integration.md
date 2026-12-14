@@ -148,3 +148,14 @@ No new record classes. All 63 working-tree tests pass. Showcase colors.png
 rendered and visually inspected. Full usage documented in plotting.md.
 Next: matched/inset bars and naked snapshots, with layout/limit safety tests and
 a dedicated image showcase before the next commit.
+
+## Batch 3 receipt — placement and snapshots
+
+Batch 2 committed as 976d2fe. Added matched colorbars with resize-aware locators,
+peer-balanced space reservation and explicit opt-outs; inset bars with corner
+orientation, inward labels, decoration colors and nudges; naked snapshots with
+fixed-aspect/datalim preflight. No automatic image stretching or limit changes.
+69 working-tree tests pass, including all four bar locations and resize checks.
+Layout and naked PNG showcases rendered and visually inspected; usage updated.
+Next: generalized outlines/selective rasterization and profile-sized, metadata-
+recording PDF/PNG/explicit-SVG export; test dimensions, fonts and transparency.

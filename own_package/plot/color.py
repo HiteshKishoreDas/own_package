@@ -167,12 +167,12 @@ line_colors = continuous_line_colors
 
 
 def colorbar(scale, ax, *, label=None, ticklabels=None, **kwargs):
-    """Attach a native colorbar to a scale dictionary or Matplotlib mappable."""
-    mappable = scale['mappable'] if isinstance(scale, dict) else scale
-    bar = ax.figure.colorbar(mappable, ax=ax, **kwargs)
-    if isinstance(scale, dict) and 'ticks' in scale:
-        labels = scale['ticklabels'] if ticklabels is None else ticklabels
-        bar.set_ticks(scale['ticks'], labels=labels)
-    if label is not None:
-        bar.set_label(label)
-    return bar
+    """Attach a matched, peer-balanced colorbar to a scale or native mappable."""
+    from .layout import colorbar as place_bar
+    return place_bar(scale, ax, label=label, ticklabels=ticklabels, **kwargs)
+
+
+def inset_colorbar(scale, ax, **kwargs):
+    """Attach an inset bar to a line scale or native image mappable."""
+    from .layout import inset_colorbar as place_bar
+    return place_bar(scale, ax, **kwargs)
