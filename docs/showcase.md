@@ -36,6 +36,7 @@ original modules. New public exports live in [plot/__init__.py](../own_package/p
 | Figure size/export profiles, PDF/PNG/requested SVG, fonts and metadata | plot.figsize/export_profiles/subplots/savefig | [PDF](../examples/showcase/export.pdf), same export script |
 | Structured audits, strict export, exact exemptions | plot.audit/AUDIT_CODES; savefig(strict=True, ignore=...) | [before](../examples/showcase/audit-before.png), [after](../examples/showcase/audit-after.png), [report](../examples/showcase/audit-report.json), [script](../examples/plot_audit.py) |
 | Integration with existing image helpers | plot_slice/plot_projection(cbar_mode='matched' or 'inset') | [integrated](../examples/showcase/integrated.png), [script](../examples/plot_integrated.py) |
+| Native colormap compatibility fix | Full-range create_color and line scales preserve native colors | [comparison](../examples/showcase/color-fidelity.png), [script](../examples/plot_color_fidelity.py) |
 
 ![Integrated public interface](../examples/showcase/integrated.png)
 

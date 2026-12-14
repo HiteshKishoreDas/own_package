@@ -225,3 +225,15 @@ heuristic diagnostic differences are listed in showcase.md. No private dbfplot
 Python source or mandatory private checkout dependency. No changes to the old
 uncommitted AREPO/3D-render edits; no push or release. Next step after this list
 is user review of the showcase/API, not another unrequested feature batch.
+
+## Post-integration compatibility fix
+
+User approved the reproduced color-fidelity regression fix. Full-range numeric
+mapping now keeps the native cmap rather than resampling it, repairing legacy
+create_color and both shared scale paths. Regression checks compare exact native
+RGBA/hex at categorical boundaries, high-resolution/CMasher maps, log inputs,
+alpha and under/over colors. Explicit truncated ranges retain their documented
+256-sample LUT. Compatibility report, usage and showcase updated; rendered
+native/regressed/fixed comparison inspected. 84 full-tree and 82 isolated staged
+snapshot tests pass. Other opt-in style/outline/export/layout differences remain
+unchanged. No push/release; no changes to the preserved unrelated local edits.

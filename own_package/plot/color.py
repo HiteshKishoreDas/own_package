@@ -138,7 +138,10 @@ def continuous_line_colors(values, cmap='rainforest', *, norm=None, vmin=None,
     mapped = norm(values)
     if np.ma.getmaskarray(mapped).any() or not np.isfinite(mapped).all():
         raise ValueError('norm must map every value to a finite color coordinate')
-    cmap = mc.ListedColormap(colors(resolve_cmap(cmap), 256, start=start, stop=stop))
+    cmap = resolve_cmap(cmap)
+    if (start, stop) != (0., 1.):
+        # ponytail: subranges use 256 samples; increase only if finer truncation is needed.
+        cmap = mc.ListedColormap(colors(cmap, 256, start=start, stop=stop))
     mappable = mt.cm.ScalarMappable(norm=norm, cmap=cmap)
     mappable.set_array(values)
     return {'values': values, 'colors': mappable.to_rgba(values), 'norm': norm,

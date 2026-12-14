@@ -304,6 +304,11 @@ values, RGBA colors, cmap, norm and a native ScalarMappable. Use
 `color.colorbar(scale, ax, label='Parameter')` after plotting. `norm` is copied
 before autoscaling; pass either a norm or vmin/vmax, not both. Supports native
 Normalize, LogNorm and SymLogNorm. Values must be finite; LogNorm values positive.
+Full-range mapping keeps the native cmap, including resolution, alpha and
+under/over colors. Explicit start/stop subranges use a 256-entry sampled map.
+The [color-fidelity showcase](../examples/showcase/color-fidelity.png) documents
+the corrected legacy mapping regression; its [script](../examples/plot_color_fidelity.py)
+compares native, previous-regression and fixed colors.
 
 `discrete_line_colors(values, cmap, norm=None)` adds ticks, ticklabels and
 boundaries: equal-width blocks preserve input order, labels are centered, and

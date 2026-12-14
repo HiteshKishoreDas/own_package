@@ -5,6 +5,27 @@ import pytest
 from own_package.plot import color, style
 
 
+def test_native_color_fidelity_at_boundaries_and_high_resolution():
+    values = np.unique(np.r_[-.1, np.linspace(0, 1, 1001),
+                             np.nextafter(.1, 0), np.nextafter(.1, 1), 1.1])
+    alpha_map = mpl.colors.ListedColormap([(1, 0, 0, .2), (0, 1, 0, .6), (0, 0, 1, 1)])
+    alpha_map = alpha_map.with_extremes(under='yellow', over='black')
+    dense_map = mpl.colors.LinearSegmentedColormap.from_list('dense', ['black', 'cyan', 'white'], N=1024)
+    for cmap in (mpl.colormaps['tab10'], alpha_map, dense_map, color.resolve_cmap('rainforest')):
+        norm = mpl.colors.Normalize(0, 1)
+        expected = cmap(norm(values))
+        scale = color.line_colors(values, cmap, vmin=0, vmax=1)
+        assert scale['cmap'] is cmap
+        np.testing.assert_array_equal(scale['colors'], expected)
+        assert color.create_color(values, cmap, vmin=0, vmax=1) == [mpl.colors.to_hex(c) for c in expected]
+    log_values = np.logspace(-2, 2, 1001)
+    expected = dense_map(mpl.colors.LogNorm(.01, 100)(log_values))
+    assert color.create_color(log_values, dense_map, log=True, vmin=.01, vmax=100) == [mpl.colors.to_hex(c) for c in expected]
+    discrete = color.discrete_line_colors([0, .1, 1], 'tab10', norm=mpl.colors.Normalize(0, 1))
+    np.testing.assert_array_equal(discrete['colors'], mpl.colormaps['tab10']([0., .1, 1.]))
+    assert color.create_color([0, .1, 1], 'tab10', vmin=0, vmax=1)[1] == '#ff7f0e'
+
+
 def test_palettes_sampling_and_capacity():
     for name in color.color_cycles():
         all_colors = color.colors(name)
