@@ -22,6 +22,16 @@ from timer import timer
 import units as un
 
 
+def _image_bar(slc, ax, fig, args, mode, size):
+    if mode == 'legacy':
+        divider = make_axes_locatable(ax)
+        cax = divider.append_axes('right', size=size, pad=0.05)
+        return fig.colorbar(slc, cax=cax, **args)
+    from . import color
+    fn = color.colorbar if mode == 'matched' else color.inset_colorbar
+    return fn(slc, ax, **args)
+
+
 def plot_slice(
     img_data,
     view_dir: int = 2,
@@ -37,6 +47,7 @@ def plot_slice(
     fig=None,
     kwargs={},
     cbar_args={},
+    *, cbar_mode='legacy',
 ):
     """
     Plot 2d slice plots for 3D data
@@ -55,6 +66,11 @@ def plot_slice(
         fig (optional): Figure object, used if new_fig is False. Defaults to None.
     """
 
+    if cbar_mode not in ('legacy', 'matched', 'inset'):
+        raise ValueError('cbar_mode must be legacy, matched or inset')
+    if isinstance(cmap, str):
+        from .color import resolve_cmap
+        cmap = resolve_cmap(cmap)
     if new_fig:
         fig, ax = plt.subplots(nrows=1, ncols=1)
     else:
@@ -63,7 +79,8 @@ def plot_slice(
                 "plot_2d_image.py::image_to_plot(): new_flag set to False, but fig or ax not provided..."
             )
 
-    plt.tight_layout()
+    if cbar_mode == 'legacy':
+        plt.tight_layout()
 
     L = np.shape(img_data)
     dim = len(L)
@@ -124,12 +141,7 @@ def plot_slice(
     plt_dict["slc"] = slc
 
     if cbar_flag:
-        # create an axes on the right side of ax. The width of cax will be 5%
-        # of ax and the padding between cax and ax will be fixed at 0.05 inch.
-        divider = make_axes_locatable(ax)
-        cax = divider.append_axes("right", size="5%", pad=0.05)
-
-        cbar = fig.colorbar(slc, cax=cax, **cbar_args)
+        cbar = _image_bar(slc, ax, fig, cbar_args, cbar_mode, '5%')
         plt_dict["cbar"] = cbar
 
     return plt_dict
@@ -150,6 +162,7 @@ def plot_projection(
     fig=None,
     kwargs={},
     cbar_args={},
+    *, cbar_mode='legacy',
 ):
     """
     Plot 2d projection plots for 3D data
@@ -168,6 +181,11 @@ def plot_projection(
         fig (optional): Figure object, used if new_fig is False. Defaults to None.
     """
 
+    if cbar_mode not in ('legacy', 'matched', 'inset'):
+        raise ValueError('cbar_mode must be legacy, matched or inset')
+    if isinstance(cmap, str):
+        from .color import resolve_cmap
+        cmap = resolve_cmap(cmap)
     if new_fig:
         fig, ax = plt.subplots(nrows=1, ncols=1)
     else:
@@ -176,7 +194,8 @@ def plot_projection(
                 "plot_2d_image.py::image_to_plot(): new_flag set to False, but fig or ax not provided..."
             )
 
-    plt.tight_layout()
+    if cbar_mode == 'legacy':
+        plt.tight_layout()
 
     L = np.shape(img_data)
     dim = len(L)
@@ -192,7 +211,7 @@ def plot_projection(
     if np.any(np.equal(z_data, None)):
         z_data = np.linspace(0, L[z_dir], num=L[z_dir] + 1)
 
-    if weight_data == None:
+    if weight_data is None:
         weight_data = np.ones_like(img_data)
 
     proj_plot = np.sum(img_data * weight_data, axis=view_dir)
@@ -226,12 +245,7 @@ def plot_projection(
     plt_dict["slc"] = slc
 
     if cbar_flag:
-        # create an axes on the right side of ax. The width of cax will be 5%
-        # of ax and the padding between cax and ax will be fixed at 0.05 inch.
-        divider = make_axes_locatable(ax)
-        cax = divider.append_axes("right", size="10%", pad=0.05)
-
-        cbar = fig.colorbar(slc, cax=cax, **cbar_args)
+        cbar = _image_bar(slc, ax, fig, cbar_args, cbar_mode, '10%')
         plt_dict["cbar"] = cbar
 
     return plt_dict

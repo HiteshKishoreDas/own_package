@@ -122,7 +122,7 @@ def audit(fig, *, profile='paper', ignore=(), warn=True, strict=False):
     panels = [a for a in fig.axes if not hasattr(a, '_colorbar') and a.get_visible()]
     groups = {}
     for ax in panels:
-        spec = ax.get_subplotspec()
+        spec = getattr(ax, 'get_subplotspec', lambda: None)()
         if spec is not None:
             spec = spec.get_topmost_subplotspec()
             key = (spec.get_gridspec(), spec.rowspan.stop - spec.rowspan.start,

@@ -5,6 +5,11 @@ Start with the [documentation](docs/index.md): installation, runnable examples,
 module guides, and the [dependency map](docs/dependencies.md). The linked Markdown
 also works as an Obsidian vault; no plugin or documentation build is required.
 
+Development now includes dbfplot-inspired styles/fonts, 19 palettes, synchronized
+line colorbars, matched/inset bars, naked snapshots, effects, export and audits.
+All styling is opt-in; no private dbfplot installation required. See the
+[showcase and feature map](docs/showcase.md). These additions are not in v0.2.0.
+
 To start using the package, run `pip install -e .` in the cloned repository.
 
 Then you can access the scripts as usual, for example `import own_package.plot.plot_2d_image as p2i`.

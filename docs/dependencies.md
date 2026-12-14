@@ -31,6 +31,13 @@ flowchart LR
     cl[data_analysis.clump_analysis] --> p3[plot.plot_3d]
     line[plot.plot_2d_line] --> ao
     line --> txt[plot.text]
+    present[plot public interface] --> style[plot.style]
+    present --> col[plot.color]
+    present --> exp[plot.export]
+    exp --> audit[plot.audit]
+    exp --> layout[plot.layout]
+    col --> cmc[external cmcrameri and CMasher]
+    img --> layout
     img[plot.plot_2d_image] --> un
     cool[cooling.cooling_fn] --> un
     cool --> fit[cooling.power_law_fit_max]
@@ -61,6 +68,7 @@ import order resolves identically.
 | [2-D images](../own_package/plot/plot_2d_image.py) | Units, timer | NumPy, Matplotlib, CMasher; LIC only when requested in development |
 | [2-D lines](../own_package/plot/plot_2d_line.py) | Array operations, existing text path-effect helper | NumPy, Matplotlib, CMasher; SciPy through array operations |
 | [Projection](../own_package/plot/projection_render.py) | None | NumPy; stdlib concurrent.futures |
+| [Presentation API](../own_package/plot/__init__.py) | style, color, layout, effects, export, audit | Matplotlib, NumPy, CMasher, cmcrameri; packaged fonts/palettes; external TeX only if selected |
 | [Cooling](../own_package/cooling/cooling_fn.py) | Units, fit coefficients, cooling tables | NumPy |
 | [Projection example](../own_package/plot/render_example.py) | Projection, process-pool helper, direct HDF5 reader | NumPy, Matplotlib, CMasher, h5py; hardcoded data paths |
 
@@ -70,7 +78,7 @@ import order resolves identically.
 
 | Selection | Added dependencies beyond core |
 | --- | --- |
-| Core | NumPy, SciPy, Matplotlib, CMasher |
+| Core | NumPy, SciPy, Matplotlib, CMasher, cmcrameri |
 | `plot` | LIC |
 | `athena` / `pluto` | yt and LIC |
 | `data_analysis` | yt, LIC, structure-tensor, NetworkX, scikit-learn |

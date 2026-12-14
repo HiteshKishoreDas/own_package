@@ -4,6 +4,13 @@
 This document records the expanded plan and implementation receipts below.
 Baseline: own-package v0.2.0. Existing unrelated AREPO/3D-render edits stay out.
 
+## Current status
+
+Batches 1–5 committed sequentially; batch 6 completes public/image integration
+and package qualification. Historical proposal and earlier receipts below are
+preserved as chronology, not outstanding work. See showcase.md for the current
+implemented mapping and documented interface differences. No push/release here.
+
 ## Evidence and direction
 
 ## Batch 1 receipt — styles and fonts
@@ -185,3 +192,36 @@ test remains. Before/after showcase and JSON report rendered and inspected.
 Next/final batch: expose a concise public plotting interface; wire optional
 matched bars into image helpers without changing their defaults; document the
 feature mapping, build/install and verify the committed snapshot plus examples.
+
+## Batch 6 receipt — integration and final qualification
+
+Batch 5 committed as 2e1d285. Added public opt-in presentation imports and image
+helper integration (legacy/matched/inset), preserving old signatures/defaults
+and result keys. Bare CMasher/Crameri map names now resolve in image helpers.
+Fixed the weighted projection's array==None guard in the shared path. Norms are
+deep-copied so autoscaling cannot signal caller callbacks; masked values require
+explicit selection. Added a plain-Axes compatibility guard to audit geometry.
+Usage, dependency map, quickstart and feature/showcase mapping updated.
+
+Final validation on macOS ARM64 / Python 3.14, Matplotlib 3.11.2:
+
+- Full working tree: 83 tests pass, including two unrelated local tests.
+- Exact staged source export excluding those unrelated edits: 81 tests pass.
+- Wheel and sdist build successfully with all font/palette/style resources.
+- Fresh environment, installed wheel outside checkout: all 81 tests pass;
+  pip check clean; 20 fonts, five font notices and 19 palettes verified.
+- Integrated line/slice showcase renders from both checkout and installed wheel,
+  passes strict audit without exemptions, and is visually inspected. PNG/PDF
+  outputs committed; all six batches have reproducible showcase scripts.
+- Relative README/guide links checked (182 resolved before final receipt).
+- Expected diagnostic: intentional figure.size warning in one export test.
+  Existing PLUTO docstring invalid-escape warning occurs on fresh source compile.
+- External TeX rendering, older Python/Matplotlib versions, arbitrary GUI
+  backends and production scientific datasets are not qualified by these checks.
+
+All six planned feature families are implemented and documented. This is not
+byte-for-byte dbfplot/API-class parity; deliberate dictionary interfaces and
+heuristic diagnostic differences are listed in showcase.md. No private dbfplot
+Python source or mandatory private checkout dependency. No changes to the old
+uncommitted AREPO/3D-render edits; no push or release. Next step after this list
+is user review of the showcase/API, not another unrequested feature batch.

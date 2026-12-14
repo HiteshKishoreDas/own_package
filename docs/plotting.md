@@ -47,7 +47,7 @@ with style.style_context(font="libertinus", overrides={"lines.linewidth": 2}):
 The context uses a 6.5-by-4-inch, 240-DPI canvas, inward ticks on all four sides,
 and rounded line/tick caps. It restores rcParams even after exceptions. `use`
 applies the same settings globally; `subplots` alone uses the current style.
-The current color cycle is retained until the palette integration batch.
+Explicit styling now selects Dark2; pass cycle=None to retain the current cycle.
 `overrides` accepts native Matplotlib rcParams and takes precedence.
 
 Five bundled presets (`erewhon`, `libertinus`, `xcharter`, `fira`, `arsenal`)
@@ -392,7 +392,7 @@ Showcase: [export PNG](../examples/showcase/export.png),
 
 ## Figure audits (batch 5)
 
-`audit.audit(fig, profile='paper', ignore=(), warn=True, strict=False)` returns
+`plot.audit(fig, profile='paper', ignore=(), warn=True, strict=False)` returns
 plain dictionaries: ok, issues and ignored. Each issue records a stable code,
 severity, message, remedy and optional axes index. The audit renders for geometry;
 it never supplies labels, removes titles, changes norms or repairs the figure.
@@ -423,3 +423,21 @@ Showcase: [before](../examples/showcase/audit-before.png),
 [after](../examples/showcase/audit-after.png),
 [JSON findings](../examples/showcase/audit-report.json); reproduce with
 [plot_audit.py](../examples/plot_audit.py).
+
+## Public imports and image-helper integration (batch 6)
+
+Use `from own_package import plot` for the new presentation API: plot.style_context,
+subplots, colors, line_colors, colorbar, inset_colorbar, naked, outline, rasterize,
+savefig and audit. This import applies no style and loads no simulation reader.
+`plot.audit` is the function; import its module's names explicitly when needed.
+Scale/report/export dictionaries deliberately replace dbfplot's record classes.
+
+Legacy plot_slice and plot_projection add keyword-only cbar_mode: legacy
+(unchanged default), matched or inset. cbar_args forwards bar settings; cbar_flag
+and existing result keys are unchanged. New modes preserve caller layout engines
+instead of calling the old global tight_layout. Image helpers now resolve bare
+CMasher/Crameri names. The weighted projection's ambiguous array==None guard was
+fixed while integrating, so explicit weight arrays work; sum semantics unchanged.
+No AREPO/3D-render edits were incorporated.
+
+Full mapping, quickstart and examples: [showcase](showcase.md).

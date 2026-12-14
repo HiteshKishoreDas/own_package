@@ -110,6 +110,8 @@ def colors(cmap, n=None, *, start=0., stop=1., fmt='float'):
 
 
 def _values(values):
+    if np.ma.isMaskedArray(values) and np.ma.getmaskarray(values).any():
+        raise ValueError('Masked values need an explicit selection before color mapping')
     arr = np.asarray(values, dtype=float)
     if arr.ndim != 1 or not arr.size or not np.isfinite(arr).all():
         raise ValueError('values must be a nonempty finite one-dimensional array')
@@ -127,7 +129,7 @@ def continuous_line_colors(values, cmap='rainforest', *, norm=None, vmin=None,
         raise TypeError('norm must be a Matplotlib Normalize')
     # Copy so autoscaling cannot mutate the caller's norm.
     import copy
-    norm = copy.copy(norm)
+    norm = copy.deepcopy(norm)
     norm.autoscale_None(values)
     if not np.isfinite([norm.vmin, norm.vmax]).all() or norm.vmin > norm.vmax:
         raise ValueError('Invalid normalization limits')

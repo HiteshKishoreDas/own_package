@@ -25,14 +25,15 @@ python -m pip install -e '.[test]'
 MPLBACKEND=Agg python -m pytest tests -q
 ```
 
-Core NumPy, SciPy, Matplotlib, and CMasher requirements are in
+Core NumPy, SciPy, Matplotlib, CMasher and cmcrameri requirements are in
 [pyproject.toml](../pyproject.toml). Optional extras are described in
 [Dependencies](dependencies.md). Installing the core is not a promise that every
 experiment script or optional backend will run.
 
 The import name is `own_package`; the distribution name is `own-package`.
-The tagged [0.1.0 release](../RELEASE.md) predates later fixes. Use the development
-checkout for the lazy LIC import and the `workers` projection argument below.
+The tagged [0.2.0 release](../RELEASE.md) includes lazy LIC loading and projection
+workers. The new dbfplot-inspired presentation tools are in the development
+checkout; see the [showcase and feature map](showcase.md).
 These docs describe source interfaces; local findings and implementation states
 are recorded separately in [ISSUES.md](../ISSUES.md).
 

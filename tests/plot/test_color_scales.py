@@ -28,8 +28,11 @@ def test_norms_colorbar_agreement_and_legacy():
     for norm, values in ((mpl.colors.Normalize(), [1, 3, 10]),
                          (mpl.colors.LogNorm(), [1, 3, 10]),
                          (mpl.colors.SymLogNorm(1), [-10, 0, 10])):
+        changes = []
+        norm.callbacks.connect('changed', lambda: changes.append(True))
         scale = color.line_colors(values, 'batlow', norm=norm, start=.1, stop=.9)
         assert norm.vmin is None
+        assert not changes  # autoscaling the copy must not signal the caller's artists
         assert np.allclose(scale['colors'], scale['mappable'].to_rgba(values))
         fig, ax = plt.subplots()
         try:
@@ -51,7 +54,7 @@ def test_discrete_unsorted_blocks_and_bad_values():
         assert [t.get_text() for t in bar.ax.get_yticklabels()] == ['10', '1', '3']
     finally:
         plt.close(fig)
-    for values in ([], [np.nan], [[1, 2]]):
+    for values in ([], [np.nan], [[1, 2]], np.ma.array([1, 2], mask=[False, True])):
         with pytest.raises(ValueError):
             color.line_colors(values)
     with pytest.raises(ValueError):
