@@ -98,24 +98,29 @@ def _font_settings(font, latex):
     return opts
 
 
-def _settings(font, latex, overrides):
+def _settings(font, latex, overrides, cycle):
     with as_file(files("own_package").joinpath("plot/style_lib/scientific.mplstyle")) as path:
         opts = dict(mpl.rc_params_from_file(path, use_default_template=False))
     opts.update(_font_settings(font, latex))
+    if cycle is not None:
+        from .color import colors, _cycle_name
+        if _cycle_name(cycle) is None:
+            raise ValueError('cycle must be a named qualitative palette')
+        opts['axes.prop_cycle'] = mpl.cycler(color=colors(cycle))
     if overrides is not None:
         opts.update(overrides)
     return mpl.RcParams(opts)  # Validate everything before changing global settings.
 
 
-def use(*, font=None, latex=False, overrides=None):
+def use(*, font=None, latex=False, overrides=None, cycle='dark2'):
     """Apply the scientific style globally; overrides are native rcParams."""
-    mpl.rcParams.update(_settings(font, latex, overrides))
+    mpl.rcParams.update(_settings(font, latex, overrides, cycle))
 
 
 @contextmanager
-def style_context(*, font=None, latex=False, overrides=None):
+def style_context(*, font=None, latex=False, overrides=None, cycle='dark2'):
     """Apply the scientific style temporarily, restoring rcParams on exit."""
-    with mpl.rc_context(_settings(font, latex, overrides)):
+    with mpl.rc_context(_settings(font, latex, overrides, cycle)):
         yield
 
 

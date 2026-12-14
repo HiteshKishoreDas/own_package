@@ -136,3 +136,15 @@ examples/showcase/style-fonts.png, reproducible with examples/plot_style.py.
 Next: add palette assets/notices and sampling, synchronized line-scale dictionaries
 and colorbar helpers; validate norm/color agreement and backward-compatible
 create_color before committing batch 2. No push or new release in this workflow.
+
+## Batch 2 receipt — colors
+
+Batch 1 committed as a7a4522. Added 19 designed qualitative cycles and notices,
+CMasher/Crameri sampling (new cmcrameri core dependency), shared continuous and
+discrete line-scale dictionaries, native colorbar attachment and scoped cycle
+selection. Norms copied before autoscaling, invalid/masked/log inputs rejected;
+legacy create_color preserves its signature/hex result and uses current APIs.
+No new record classes. All 63 working-tree tests pass. Showcase colors.png
+rendered and visually inspected. Full usage documented in plotting.md.
+Next: matched/inset bars and naked snapshots, with layout/limit safety tests and
+a dedicated image showcase before the next commit.
