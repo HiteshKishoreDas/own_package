@@ -19,7 +19,7 @@ version = {attr = "own_package._version.__version__"}
 include = ["own_package*"]
 
 [tool.setuptools.package-data]
-own_package = ["cooling/*.dat", "cooling/*.txt", "plot/style_lib/*.mplstyle"]
+own_package = ["cooling/*.dat", "cooling/*.txt", "plot/style_lib/*.mplstyle", "plot/fonts/*.otf", "plot/fonts/*.md", "plot/fonts/licenses/*.txt"]
 
 [build-system]
 requires = ["setuptools", "wheel"]

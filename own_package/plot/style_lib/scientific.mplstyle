@@ -1,0 +1,14 @@
+# Opt-in scientific presentation, inspired by dbfplot; existing styles unchanged.
+figure.figsize: 6.5, 4
+figure.dpi: 240
+savefig.dpi: 240
+xtick.direction: in
+ytick.direction: in
+xtick.top: True
+xtick.bottom: True
+ytick.left: True
+ytick.right: True
+lines.solid_capstyle: round
+lines.dash_capstyle: round
+lines.solid_joinstyle: round
+lines.dash_joinstyle: round

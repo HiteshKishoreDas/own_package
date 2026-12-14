@@ -23,7 +23,56 @@ Other presentation helpers live in [axes.py](../own_package/plot/axes.py),
 [text.py](../own_package/plot/text.py), and
 [combine.py](../own_package/plot/combine.py).
 [style_lib](../own_package/plot/style_lib/) holds packaged Matplotlib styles.
-There is no dbfplot integration yet.
+
+## Opt-in styles and fonts (dbfplot integration, batch 1)
+
+[style.py](../own_package/plot/style.py) adds `use`, `style_context`, `subplots`,
+`polish`, `suppress_minor_labels` and `font_presets`. Importing it does not apply
+a style. Existing plot helpers and palettes keep their behavior.
+
+```python
+import matplotlib.pyplot as plt
+from own_package.plot import style
+
+with style.style_context(font="libertinus", overrides={"lines.linewidth": 2}):
+    fig, ax = style.subplots()
+    ax.plot([1, 2, 3], [2, 4, 3])
+    ax.set(xlabel="Sample", ylabel="Value")
+    style.polish(fig)  # Repeat after final limits/locators are set.
+    # Save inside the context: rendering settings are restored on exit.
+    fig.savefig("styled_plot.png")
+    plt.close(fig)
+```
+
+The context uses a 6.5-by-4-inch, 240-DPI canvas, inward ticks on all four sides,
+and rounded line/tick caps. It restores rcParams even after exceptions. `use`
+applies the same settings globally; `subplots` alone uses the current style.
+The current color cycle is retained until the palette integration batch.
+`overrides` accepts native Matplotlib rcParams and takes precedence.
+
+Five bundled presets (`erewhon`, `libertinus`, `xcharter`, `fira`, `arsenal`)
+register packaged fonts lazily, without installing system fonts. Other presets:
+`computer-modern`, `computer-modern-sans`, `times`, `palatino`, `helvetica`.
+Use an installed family name or fallback list for custom fonts, or `default`
+for Matplotlib typography. Nonbundled fonts use installed families and fallbacks;
+Times uses STIXGeneral for its native Times-like face. Custom math letters use
+the selected font with STIX symbol fallback, not a complete matching math font.
+See [font sources and licenses](../own_package/plot/fonts/README.md).
+
+`latex=True` selects external LaTeX (Computer Modern by default); it requires a
+working TeX installation and the chosen preset's packages. `font_presets(latex=True)`
+lists supported configurations. Arsenal requires a different TeX engine and is
+rejected with `latex=True`; font fallback lists are native-renderer only.
+External TeX rendering has not been qualified in this environment.
+
+`polish` warns about visible minor log labels without changing them. Call
+`suppress_minor_labels(ax, axis="y")` to hide those labels while retaining tick
+marks. These helpers accept a Figure, Axes or nested axes arrays, retain limits,
+normalization, aspect and layout, and never choose a GUI/backend for the user.
+Temporary font registration remains process-wide, but style settings restore.
+
+Runnable gallery: [plot_style.py](../examples/plot_style.py). For automated runs,
+set `MPLBACKEND=Agg` before invoking Python; the example saves and closes figures.
 
 ## Standalone line helpers
 
