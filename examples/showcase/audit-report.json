@@ -1,0 +1,41 @@
+{
+  "before": {
+    "ok": false,
+    "issues": [
+      {
+        "code": "label.axis-x",
+        "severity": "warning",
+        "message": "x-axis lacks a quantity label",
+        "remedy": "Set an explicit quantity/unit label or exempt an intentional omission",
+        "axes": 0
+      },
+      {
+        "code": "label.axis-y",
+        "severity": "warning",
+        "message": "y-axis lacks a quantity label",
+        "remedy": "Set an explicit quantity/unit label or exempt an intentional omission",
+        "axes": 0
+      },
+      {
+        "code": "title.axes",
+        "severity": "warning",
+        "message": "Axes has an exceptional title",
+        "remedy": "Prefer labels/in-panel context or exempt the intentional title",
+        "axes": 0
+      },
+      {
+        "code": "color.qualitative-repeat",
+        "severity": "warning",
+        "message": "Distinct labeled categories have identical line appearance",
+        "remedy": "Use distinct colors, dashes or markers; inspect overlapping curves",
+        "axes": 0
+      }
+    ],
+    "ignored": []
+  },
+  "after": {
+    "ok": true,
+    "issues": [],
+    "ignored": []
+  }
+}

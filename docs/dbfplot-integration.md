@@ -172,3 +172,16 @@ Export PNG visually inspected, PDF generated; code and usage documented.
 Next: full structured audit diagnostics, strict mode/exemptions and export
 preflight integration. Showcase a bad figure, repairs and narrow exceptions;
 verify strict failure creates no files and cannot bypass scientific safety.
+
+## Batch 5 receipt — audit workflow
+
+Batch 4 committed as d5f8663. Added 12 stable audit codes and structured plain
+reports, warning/strict modes, exact exemptions, profile/label/title/appearance/
+log/layout/naked/canvas diagnostics. Export now audits before writes and returns
+the report. Naked unsafe aspect changes cannot be exempted. Geometric checks
+remain explicit heuristics and repetition requires distinct labeled categories.
+75 working-tree tests pass; one expected figure.size diagnostic from an export
+test remains. Before/after showcase and JSON report rendered and inspected.
+Next/final batch: expose a concise public plotting interface; wire optional
+matched bars into image helpers without changing their defaults; document the
+feature mapping, build/install and verify the committed snapshot plus examples.

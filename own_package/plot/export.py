@@ -1,6 +1,7 @@
 """Fixed-canvas figure export; no implicit style, resize, crop or close."""
 from io import BytesIO
 from pathlib import Path
+import warnings
 import matplotlib as mpl
 from matplotlib.figure import Figure
 from own_package import __version__
@@ -33,7 +34,8 @@ def figsize(profile='paper'):
     return _profile(profile)[0]
 
 
-def savefig(fig, path, *, profile='paper', transparent=False, overwrite=False):
+def savefig(fig, path, *, profile='paper', transparent=False, overwrite=False,
+            strict=False, ignore=(), warn=True):
     """Export PDF/PNG or requested SVG; return a dictionary of output paths."""
     if not isinstance(fig, Figure):
         raise TypeError('fig must be one Matplotlib Figure')
@@ -52,7 +54,12 @@ def savefig(fig, path, *, profile='paper', transparent=False, overwrite=False):
         if not output.parent.is_dir():
             raise FileNotFoundError(output.parent)
     check_naked(fig)
-    polish(fig)
+    # Audit owns log-label warnings, avoiding duplicate polish warnings.
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', UserWarning)
+        polish(fig)
+    from .audit import audit
+    report = audit(fig, profile=profile, strict=strict, ignore=ignore, warn=warn)
     stamp = f'own-package {__version__}; Matplotlib {mpl.__version__}'
     buffers = []
     with mpl.rc_context({'savefig.bbox': None, 'savefig.pad_inches': 0.,
@@ -69,4 +76,4 @@ def savefig(fig, path, *, profile='paper', transparent=False, overwrite=False):
     for (output, _), data in zip(outputs, buffers):
         with output.open('wb' if overwrite else 'xb') as stream:
             stream.write(data)
-    return {'paths': tuple(output for output, _ in outputs)}
+    return {'paths': tuple(output for output, _ in outputs), 'report': report}
