@@ -13,14 +13,15 @@ Then you can use the function as `p2i.plot_streamline()`.
 
 NOTE: Scipy sometimes doesn't get installed with conda. Install it in the environment using pip instead!
 
-## Release 0.1.0
+## Release 0.2.0
 
-This is the existing scientific toolbox baseline, before any dbfplot integration.
+This includes the completed post-baseline issue work, before any dbfplot integration.
 Download the wheel or source distribution from the
-[GitHub release](https://github.com/HiteshKishoreDas/own_package/releases/tag/v0.1.0).
+[GitHub release](https://github.com/HiteshKishoreDas/own_package/releases/tag/v0.2.0).
+See [release notes](RELEASE.md) for features and qualification limits.
 
 Core dependencies install automatically. For image plotting (including LIC),
-install `pip install 'own-package[plot] @ git+https://github.com/HiteshKishoreDas/own_package.git@v0.1.0'`.
+install `pip install 'own-package[plot] @ git+https://github.com/HiteshKishoreDas/own_package.git@v0.2.0'`.
 Other extras are `athena`, `pluto`, `data_analysis`, and `test`; their dependencies
 are separate from the core install. Some experiment scripts require additional
 tools or local simulation data. The structure-tensor fork is not bundled.
@@ -28,7 +29,7 @@ tools or local simulation data. The structure-tensor fork is not bundled.
 The legacy LIC dependency does not resolve on the tested Python 3.14 environment;
 extras containing `lic` are not verified there. In release 0.1.0, the image-plotting
 module imports LIC at module load, so its slice/projection helpers also require it.
-In the development checkout, LIC is loaded only by `plot_line_integral_convolution`;
+Since release 0.2.0, LIC is loaded only by `plot_line_integral_convolution`;
 slices, projections and streamlines work with the core dependencies alone.
 See [issue progress](ISSUES.md).
 

@@ -1,4 +1,46 @@
-# own-package 0.1.0
+# own-package 0.2.0
+
+2026-12-14. Feature release of the committed post-baseline GitHub issue work.
+No dbfplot integration. Published tags remain immutable; pin v0.1.0 to roll back.
+
+## Changes since 0.1.0
+
+- Vectorized single-image projection with optional thread workers (#2).
+- Linked Markdown documentation and runnable examples (#4).
+- Cartesian enstrophy with explicit spacing and boundary conventions (#5).
+- Shared Athena/PLUTO reader fields and callback-derived fields (#6).
+- Selective screenshot dark mode, curve lightening and recoloring (#7).
+- Full-FFT power and radial shell spectra (#8).
+- Composable line smoothing, normalization and outlines (#9).
+- Native plotting/histogram keyword forwarding (#10).
+- Dictionary-driven job/input template writers, without execution or submission (#1).
+- Lazy LIC import: core image plotting no longer requires LIC.
+
+## Release procedure and qualification
+
+Release only the committed issue work plus version, release notes and version
+regression check. Uncommitted AREPO/3D-render changes and their two tests remain
+excluded. Validate the exact staged export, build wheel/source distributions,
+then install the wheel outside the checkout and check metadata, resources and
+new APIs. Upload wheel, source archive and SHA256SUMS to GitHub under v0.2.0.
+Push only the release tag; do not merge main or publish to PyPI.
+
+Qualification is local macOS ARM64 / Python 3.14, synthetic numerical tests and
+tiny generated native-reader fixtures; not cluster execution, production datasets,
+all optional dependencies, older Python versions or scientific approval.
+LIC-containing extras retain the documented Python 3.14 resolution limitation.
+
+Verified on 2026-12-14: all 54 tests pass in the exact staged source export;
+wheel and source archive build successfully using isolated build dependencies.
+A fresh core-only wheel installation passes `pip check` and out-of-checkout
+version/resource checks, spectrum conservation, zero-curl enstrophy, job-template
+writing, screenshot inversion and core image-module import without LIC.
+One existing PLUTO docstring invalid-escape warning remains. The first
+non-isolated build lacked setuptools; isolated builds resolved that tooling issue.
+
+---
+
+# own-package 0.1.0 (historical)
 
 Baseline release of the existing simulation-analysis and plotting toolbox,
 before dbfplot integration. No numerical algorithms or plotting behavior changed.

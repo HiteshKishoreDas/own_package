@@ -1,5 +1,9 @@
 # Post-0.1.0 issues
 
+2026-12-14: All GitHub issues closed after focused commits and work reports.
+Preparing v0.2.0 from those commits; unrelated AREPO/3D-render edits excluded.
+See RELEASE.md for release scope, checks and known qualification limits.
+
 ## GitHub task #1 — generators complete; commit, report and closure authorized
 
 2026-12-12. Resumed #1. Exact local filename/Spotlight and GitHub code searches
